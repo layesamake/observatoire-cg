@@ -1,0 +1,41 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { chargeurs, nomsFilieres, type Chargeur } from '../../../lib/contenu';
+
+export async function getStaticPaths() {
+  return (await chargeurs()).map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: Chargeur };
+const filiere = c.filiere ? (await nomsFilieres()).get(c.filiere) : null;
+---
+<Base titre={c.raison_sociale} description={`${c.raison_sociale}${c.ville ? `, ${c.ville}` : ''} : chargeur enregistré auprès du Conseil Congolais des Chargeurs.`}>
+  <section class="section">
+    <div class="conteneur fiche-ent">
+      <p class="fil"><a href="/">Accueil</a> / <a href="/annuaire/">Annuaire des chargeurs</a>{filiere && <> / <a href={`/annuaire/filiere/${c.filiere}/`}>{filiere}</a></>}</p>
+      <span data-pagefind-filter="rubrique:Annuaire" hidden></span>
+      <h1>{c.raison_sociale}</h1>
+      <dl>
+        {filiere && <div><dt>Filière</dt><dd><a href={`/annuaire/filiere/${c.filiere}/`}>{filiere}</a></dd></div>}
+        {c.ville && <div><dt>Ville</dt><dd>{c.ville}</dd></div>}
+      </dl>
+      <div class="reserve">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 1a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v3h6V6a3 3 0 0 0-3-3z"/></svg>
+        <div>
+          <p><strong>Coordonnées réservées aux membres</strong></p>
+          <p>E-mail et téléphone de l'entreprise sont accessibles après connexion à l'espace membre.</p>
+          <a class="btn" href="/espace-membre/">Se connecter</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .fiche-ent { max-width: 46rem; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1px; background: var(--bordure); border: 1px solid var(--bordure); border-radius: var(--r); overflow: hidden; margin: 1.5rem 0; }
+  dl div { background: var(--blanc); padding: .75rem 1rem; }
+  dt { font-size: .78rem; color: var(--gris); text-transform: uppercase; letter-spacing: .05em; }
+  dd { margin: 0; font-weight: 600; }
+  .reserve { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem; border-radius: var(--r); background: #fffbea; border-left: 5px solid var(--jaune); color: #6b5300; }
+  .reserve p { margin: 0 0 .5rem; color: var(--encre); }
+  .reserve .btn { margin-top: .25rem; }
+</style>

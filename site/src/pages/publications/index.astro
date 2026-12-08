@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CartePublication from '../../components/CartePublication.astro';
-import publications from '../../data/publications.json';
 import { typesPublication } from '../../i18n';
-const liste = [...publications].sort((a, b) => b.date.localeCompare(a.date));
+import { publications } from '../../lib/contenu';
+const liste = await publications();
 ---
 <Base titre="Publications" description="Bulletins statistiques, notes de conjoncture et études de l'Observatoire National des Transports du Congo.">
   <section class="section">

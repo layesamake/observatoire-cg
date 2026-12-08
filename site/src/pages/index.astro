@@ -1,23 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
 import CartePublication from '../components/CartePublication.astro';
-import publications from '../data/publications.json';
-import actualites from '../data/actualites.json';
+import { Image } from 'astro:assets';
 import liens from '../data/liens.json';
 import { dateFr } from '../i18n';
+import { publications, actualites as lireActualites, chargeurs } from '../lib/contenu';
 
-const recentes = [...publications].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+const recentes = (await publications()).slice(0, 3);
+const actualites = (await lireActualites()).slice(0, 3);
+const nbChargeurs = (await chargeurs()).length;
+const nbPublications = (await publications()).length;
 const chiffres = [
-  ['12,9', 'millions de tonnes de marchandises traitées', 'var(--vert)'],
-  ['5', 'modes de transport suivis', 'var(--jaune)'],
-  ['4', 'publications de référence en ligne', 'var(--rouge)'],
+  [nbChargeurs.toLocaleString('fr-FR'), 'chargeurs dans l’annuaire', 'var(--vert)'],
+  [String(nbPublications), 'publications en ligne', 'var(--jaune)'],
+  ['5', 'modes de transport suivis', 'var(--rouge)'],
   ['17', 'institutions partenaires', 'var(--bleu-clair)'],
 ];
 const acces = [
   ['Bulletins statistiques', '/publications/#bulletins-statistiques', 'Les chiffres du commerce extérieur et du trafic, par période.'],
   ['Notes de conjoncture', '/publications/#notes-de-conjoncture', "L'analyse de la situation économique et des transports."],
   ['Données et tableaux de bord', '/donnees/', 'Graphiques, tableaux et carte des acteurs du transport.'],
-  ['Textes juridiques', '/a-propos/#textes', 'Lois, décrets et conventions qui encadrent le secteur.'],
+  ['Annuaire des chargeurs', '/annuaire/', 'Plus de mille entreprises importatrices et exportatrices, par filière et par ville.'],
 ];
 ---
 <Base titre="Accueil">
@@ -35,7 +38,6 @@ const acces = [
       <ul class="chiffres" aria-label="Chiffres clés (exemple)">
         {chiffres.map(([v, l, c]) => <li style={`--c:${c}`}><strong>{v}</strong><span>{l}</span></li>)}
       </ul>
-      <p class="note-exemple">Chiffres d'exemple pour le prototype.</p>
     </div>
   </section>
 
@@ -69,9 +71,10 @@ const acces = [
         <a href="/actualites/" class="btn btn--contour">Toutes les actualités</a>
       </div>
       <div class="grille">
-        {actualites.slice(0, 3).map((a) => (
-          <article class="carte">
-            <time class="meta" datetime={a.date}>{dateFr(a.date)}</time>
+        {actualites.map((a) => (
+          <article class="carte actu">
+            {a.image && <Image src={a.image} alt="" width={640} height={360} widths={[360, 640]} sizes="(min-width: 60rem) 33vw, 100vw" class="vignette" />}
+            {a.date && <time class="meta" datetime={a.date}>{dateFr(a.date, a.date_estimee)}</time>}
             <h3><a href={`/actualites/${a.slug}/`}>{a.titre}</a></h3>
             <p>{a.chapo}</p>
           </article>
@@ -101,6 +104,8 @@ const acces = [
   .chiffres span { font-size: .85rem; }
   @media (min-width: 60rem) { .heros-grille { grid-template-columns: 1.4fr 1fr; } }
   .note-exemple { grid-column: 1 / -1; margin: 0; font-size: .75rem; opacity: .7; text-align: right; }
+  .actu { padding-top: 0; overflow: hidden; }
+  .vignette { margin: 0 -1.25rem .5rem; width: calc(100% + 2.5rem); max-width: none; aspect-ratio: 16 / 9; object-fit: cover; }
   .acces .fleche { margin-top: auto; font-size: 1.25rem; color: var(--rouge); }
   .partenaires { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
   .partenaires li { border: 1px solid var(--bordure); border-radius: 999px; padding: .4rem .9rem; font-size: .88rem; background: var(--fond); }

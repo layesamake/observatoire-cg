@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../../layouts/Base.astro';
+import Annuaire from '../../../../components/Annuaire.astro';
+import { chargeurs, filieres } from '../../../../lib/contenu';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const liste = await chargeurs();
+  const fs = (await filieres()).map((f) => ({ ...f, nombre: liste.filter((c) => c.filiere === f.slug).length }));
+  return fs.filter((f) => f.nombre > 0).flatMap((f) =>
+    paginate(liste.filter((c) => c.filiere === f.slug), { params: { filiere: f.slug }, pageSize: 50, props: { filieres: fs, total: liste.length, nom: f.nom } }),
+  );
+}) satisfies GetStaticPaths;
+const { page, filieres: fs, total, nom } = Astro.props;
+const { filiere } = Astro.params;
+---
+<Base titre={`Chargeurs : ${nom}`} description={`Annuaire des chargeurs du Congo, filière ${nom}.`}>
+  <Annuaire page={page} filieres={fs} total={total} active={filiere} />
+</Base>

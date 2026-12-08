@@ -1,17 +1,21 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import actualites from '../../data/actualites.json';
 import { dateFr } from '../../i18n';
+import { actualites } from '../../lib/contenu';
+const liste = await actualites();
 ---
 <Base titre="Actualités">
   <section class="section">
     <div class="conteneur">
       <p class="fil"><a href="/">Accueil</a> / Actualités</p>
       <h1>Actualités</h1>
+      <h2 class="visuellement-cache">Tous les articles</h2>
       <div class="grille">
-        {actualites.map((a) => (
-          <article class="carte">
-            <time class="meta" datetime={a.date}>{dateFr(a.date)}</time>
+        {liste.map((a, i) => (
+          <article class="carte actu">
+            {a.image && <Image src={a.image} alt="" width={640} height={360} widths={[320, 480, 640]} sizes="(min-width: 60rem) 33vw, 100vw" class="vignette" loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} quality={60} />}
+            {a.date && <time class="meta" datetime={a.date}>{dateFr(a.date, a.date_estimee)}</time>}
             <h3><a href={`/actualites/${a.slug}/`}>{a.titre}</a></h3>
             <p>{a.chapo}</p>
           </article>
@@ -20,3 +24,8 @@ import { dateFr } from '../../i18n';
     </div>
   </section>
 </Base>
+<style>
+  .actu { padding-top: 0; overflow: hidden; }
+  .vignette { margin: 0 -1.25rem .5rem; width: calc(100% + 2.5rem); max-width: none; aspect-ratio: 16 / 9; object-fit: cover; }
+  .actu p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+</style>

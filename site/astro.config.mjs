@@ -15,4 +15,8 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
   compressHTML: true,
+  image: {
+    // Photos et couvertures reprises de ccc-cg.com : optimisées au build (AVIF/WebP, tailles adaptées).
+    domains: ['www.ccc-cg.com'],
+  },
 });

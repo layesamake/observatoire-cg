@@ -9,6 +9,7 @@ export const ui = {
       ['À propos', '/a-propos/'],
       ['Publications', '/publications/'],
       ['Données', '/donnees/'],
+      ['Annuaire', '/annuaire/'],
       ['Actualités', '/actualites/'],
       ['Contact', '/contact/'],
     ],
@@ -28,6 +29,7 @@ export const ui = {
       ['About', '/en/'],
       ['Publications', '/en/'],
       ['Data', '/en/'],
+      ['Directory', '/en/'],
       ['News', '/en/'],
       ['Contact', '/en/'],
     ],
@@ -57,5 +59,6 @@ export const modes: Record<string, string> = {
   multimodal: 'Multimodal',
 };
 
-export const dateFr = (d: string) =>
-  new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+// Date lisible. Une date « estimée » (reprise d'une mention « il y a 3 mois ») n'affiche que le mois.
+export const dateFr = (d: string, estimee = false) =>
+  new Date(d).toLocaleDateString('fr-FR', estimee ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' });

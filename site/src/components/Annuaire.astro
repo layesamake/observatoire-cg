@@ -1,0 +1,125 @@
+---
+// Liste paginée de l'annuaire des chargeurs, avec filtres par filière et recherche.
+// E-mail et téléphone ne figurent jamais ici : ils sont réservés aux membres connectés.
+import type { Page } from 'astro';
+import type { Chargeur, Filiere } from '../lib/contenu';
+
+interface Props {
+  page: Page<Chargeur>;
+  filieres: (Filiere & { nombre: number })[];
+  active?: string;
+  total: number;
+}
+const { page, filieres, active, total } = Astro.props;
+const noms = new Map(filieres.map((f) => [f.slug, f.nom]));
+const titreFiliere = active ? noms.get(active) : null;
+---
+<section class="section">
+  <div class="conteneur">
+    <p class="fil"><a href="/">Accueil</a> / {titreFiliere ? <><a href="/annuaire/">Annuaire des chargeurs</a> / {titreFiliere}</> : 'Annuaire des chargeurs'}</p>
+    <h1>{titreFiliere ? `Chargeurs : ${titreFiliere}` : 'Annuaire des chargeurs'}</h1>
+    <p class="intro">
+      {total.toLocaleString('fr-FR')} entreprises importatrices et exportatrices enregistrées auprès du Conseil Congolais des Chargeurs.
+      Les coordonnées (e-mail, téléphone) sont accessibles aux <a href="/espace-membre/">membres</a>.
+    </p>
+
+    <div class="recherche" id="recherche-annuaire" data-filtre="Annuaire">
+      <label for="champ-annuaire" class="visuellement-cache">Rechercher une entreprise</label>
+      <input id="champ-annuaire" type="search" placeholder="Rechercher une entreprise…" autocomplete="off" />
+      <div id="resultats-annuaire" aria-live="polite"></div>
+    </div>
+
+    <div class="mise-en-page">
+      <nav class="filieres" aria-label="Filières">
+        <details open>
+          <summary>Filières</summary>
+          <ul>
+            <li><a href="/annuaire/" aria-current={!active ? 'page' : undefined}>Toutes <span>{total}</span></a></li>
+            {filieres.filter((f) => f.nombre > 0).map((f) => (
+              <li><a href={`/annuaire/filiere/${f.slug}/`} aria-current={active === f.slug ? 'page' : undefined}>{f.nom} <span>{f.nombre}</span></a></li>
+            ))}
+          </ul>
+        </details>
+      </nav>
+
+      <div>
+        <p class="compte">{page.start + 1} à {page.end + 1} sur {page.total.toLocaleString('fr-FR')}</p>
+        <ul class="liste">
+          {page.data.map((c) => (
+            <li>
+              <a href={`/annuaire/entreprise/${c.slug}/`}><strong>{c.raison_sociale}</strong></a>
+              <span>{[c.ville, c.filiere && noms.get(c.filiere)].filter(Boolean).join(' · ')}</span>
+            </li>
+          ))}
+        </ul>
+        {page.lastPage > 1 && (
+          <nav class="pagination" aria-label="Pages">
+            {page.url.prev ? <a href={page.url.prev} rel="prev">← Précédent</a> : <span></span>}
+            <span>Page {page.currentPage} sur {page.lastPage}</span>
+            {page.url.next ? <a href={page.url.next} rel="next">Suivant →</a> : <span></span>}
+          </nav>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // La recherche (Pagefind, environ 20 Ko) n'est chargée qu'au premier usage du champ.
+  const champ = document.querySelector<HTMLInputElement>('#champ-annuaire');
+  const zone = document.querySelector<HTMLElement>('#resultats-annuaire');
+  let pagefind: any = null;
+  let compteur = 0;
+  const charger = async () => {
+    if (!pagefind) {
+      const chemin = '/pagefind/pagefind.js';
+      pagefind = await import(/* @vite-ignore */ chemin);
+      await pagefind.init();
+    }
+    return pagefind;
+  };
+  champ?.addEventListener('focus', () => { charger().catch(() => {}); }, { once: true });
+  champ?.addEventListener('input', async () => {
+    const q = champ.value.trim();
+    const n = ++compteur;
+    if (q.length < 2) { zone!.innerHTML = ''; return; }
+    try {
+      const pf = await charger();
+      const r = await pf.debouncedSearch(q, { filters: { rubrique: 'Annuaire' } }, 200);
+      if (!r || n !== compteur) return;
+      const items = await Promise.all(r.results.slice(0, 12).map((x: any) => x.data()));
+      zone!.innerHTML = items.length
+        ? `<ul>${items.map((d: any) => `<li><a href="${d.url}">${d.meta.title.replace(/ · ONT Congo$/, '')}</a></li>`).join('')}</ul>`
+        : '<p>Aucune entreprise trouvée.</p>';
+    } catch {
+      zone!.innerHTML = '<p>La recherche est disponible sur le site publié.</p>';
+    }
+  });
+</script>
+
+<style>
+  .intro { max-width: 46rem; color: var(--gris); }
+  .recherche { margin: 1.5rem 0; max-width: 36rem; position: relative; }
+  .recherche input { width: 100%; min-height: 48px; padding: .7rem 1rem; font: inherit; border: 1px solid #b9c0cf; border-radius: 999px; background: var(--blanc); }
+  #resultats-annuaire :global(ul) { list-style: none; margin: .5rem 0 0; padding: .25rem; background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); box-shadow: var(--ombre); }
+  #resultats-annuaire :global(a) { display: block; padding: .6rem .75rem; border-radius: 6px; text-decoration: none; }
+  #resultats-annuaire :global(a:hover) { background: var(--fond); }
+  .mise-en-page { display: grid; gap: 1.5rem; }
+  @media (min-width: 60rem) { .mise-en-page { grid-template-columns: 18rem minmax(0, 1fr); align-items: start; } }
+  .filieres details { background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); padding: .5rem; }
+  .filieres summary { font: 700 .95rem var(--police-titre); padding: .5rem; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .filieres ul { list-style: none; margin: 0; padding: 0; }
+  .filieres a { display: flex; justify-content: space-between; gap: .5rem; padding: .55rem .6rem; border-radius: 8px; text-decoration: none; font-size: .9rem; color: var(--encre); }
+  .filieres a span { color: var(--gris); font-variant-numeric: tabular-nums; }
+  .filieres a[aria-current='page'] { background: var(--bleu-fonce); color: var(--blanc); }
+  .filieres a[aria-current='page'] span { color: #c9cfdc; }
+  .compte { font-size: .85rem; color: var(--gris); margin: 0 0 .5rem; }
+  .liste { list-style: none; margin: 0; padding: 0; background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); }
+  .liste li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--bordure); }
+  .liste li:last-child { border-bottom: 0; }
+  .liste a { text-decoration: none; color: var(--bleu-nuit); }
+  .liste a:hover { color: var(--rouge); }
+  .liste span { font-size: .85rem; color: var(--gris); }
+  .pagination { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; font-size: .9rem; }
+  .pagination a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--bordure); border-radius: 999px; background: var(--blanc); text-decoration: none; font-weight: 600; }
+</style>

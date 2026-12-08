@@ -1,6 +1,7 @@
 ---
 import { typesPublication, modes, dateFr } from '../i18n';
-interface Props { p: { slug: string; titre: string; type: string; date: string; mode: string; acces: string; resume: string } }
+import type { Publication } from '../lib/contenu';
+interface Props { p: Publication }
 const { p } = Astro.props;
 ---
 <article class="carte pub" data-type={p.type} style={`--c: var(--mode-${p.mode})`}>
@@ -10,8 +11,8 @@ const { p } = Astro.props;
     {p.acces === 'membres' && <span class="pastille pastille--membres">Réservé aux membres</span>}
   </div>
   <h3><a href={`/publications/${p.slug}/`}>{p.titre}</a></h3>
-  <p>{p.resume}</p>
-  <div class="meta"><time datetime={p.date}>{dateFr(p.date)}</time><span>{modes[p.mode]}</span></div>
+  {p.resume && <p>{p.resume}</p>}
+  <div class="meta">{p.date ? <time datetime={p.date}>{dateFr(p.date)}</time> : p.annee && <span>{p.annee}</span>}<span>{modes[p.mode]}</span>{p.liseuse && <span>Lecture en ligne</span>}{p.pdf && <span>PDF</span>}</div>
 </article>
 <style>
   .pub { padding-top: 1.5rem; overflow: hidden; }

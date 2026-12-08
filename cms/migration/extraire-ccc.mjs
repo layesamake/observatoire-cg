@@ -303,6 +303,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   rapport.chargeurs_a_verifier = liste.filter((c) => c.a_verifier).map((c) => ({ raison_sociale: c.raison_sociale, problemes: c.problemes }));
   await ecrire('rapport', rapport);
 
+  // Export public pour le prototype du site : sans e-mail ni téléphone (réservés aux membres).
+  const DATA_SITE = join(ICI, '..', '..', 'site', 'src', 'data');
+  const publics = liste.map(({ raison_sociale, slug, filiere, ville }) => ({ raison_sociale, slug, filiere, ville }));
+  await writeFile(join(DATA_SITE, 'chargeurs.json'), JSON.stringify(publics) + '\n');
+  await writeFile(join(DATA_SITE, 'publications.json'), JSON.stringify(pubs.map((x) => ({ slug: x.slug, titre: x.titre, type: x.type, date: x.date_publication, annee: x.annee, mode: x.mode, acces: x.acces, resume: x.resume, pdf: x.fichier_url, liseuse: x.liseuse_url, couverture: x.couverture_url })), null, 2) + '\n');
+  await writeFile(join(DATA_SITE, 'actualites.json'), JSON.stringify(actus.map((x) => ({ slug: x.slug, titre: x.titre, date: x.date_publication, date_estimee: x.date_estimee, chapo: x.chapo, contenu: x.contenu_html, image: x.image_url, galerie: x.galerie_urls })), null, 2) + '\n');
+  await writeFile(join(DATA_SITE, 'filieres.json'), JSON.stringify(filieres.map(({ nom, slug, ordre }) => ({ nom, slug, ordre })), null, 2) + '\n');
+
   console.log(`Filières : ${filieres.length}`);
   console.log(`Chargeurs : ${rapport.chargeurs.total} (source : ${rapport.chargeurs.annonce_source}), ${rapport.chargeurs.a_verifier} à vérifier, ${rapport.chargeurs.doublons} doublon(s) fusionné(s)`);
   console.log(`Publications : ${rapport.publications.bulletins} bulletins, ${rapport.publications.autres} autres`);

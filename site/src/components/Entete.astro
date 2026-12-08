@@ -88,10 +88,11 @@ const accueil = langue === 'fr' ? '/' : '/en/';
   .outil { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: none; font-weight: 600; font-size: .9rem; color: var(--bleu-fonce); }
   .nav-bureau { display: none; }
 
-  @media (min-width: 68rem) {
+  @media (min-width: 75rem) {
     .menu { display: none; }
-    .nav-bureau { display: flex; align-items: center; gap: 1.75rem; }
-    .nav-bureau ul { display: flex; gap: 1.25rem; }
+    .nav-bureau { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-bureau a { white-space: nowrap; }
+    .nav-bureau ul { display: flex; gap: 1.1rem; }
     .nav-bureau li a { text-decoration: none; padding: .5rem 0; font: 600 .95rem/1 var(--police-titre); color: var(--bleu-nuit); }
     .nav-bureau li a:hover { color: var(--rouge); }
     .nav-bureau .outils { padding: 0; gap: 1rem; flex-wrap: nowrap; }
