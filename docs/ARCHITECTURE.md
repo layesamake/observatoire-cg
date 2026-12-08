@@ -52,7 +52,7 @@ Mise à jour du 8 décembre 2026 : les contenus à reprendre viennent désormais
 - **Autres publications :** les 18 PDF sont en ligne sous `/pdf/`, mais sans date, sans résumé et avec des titres parfois techniques (« Bulletin A », « Rapportdddd.pdf »). Chaque document devra être qualifié : titre, type, date, année, mode de transport, résumé.
 - **Actualités :** les dates sont relatives (« il y a 9 mois ») et les articles n'ont pas d'URL propre. Le script lira les pages détaillées quand elles existent ; sinon les dates seront à confirmer par l'équipe.
 - **Répertoire :** des téléphones sont vides ou mal formés (« 2420 65 29 11 76 »). Le script normalisera les numéros au format +242, dédoublonnera les entreprises et signalera les lignes à vérifier.
-- Le contenu du WordPress `observatoire.samatech.cloud` (4 publications, 4 actualités) n'est plus la source principale. Les documents absents de ccc-cg.com (PND 2022-2026, stratégie ZLECAf, perspectives 2023-2024) seront repris s'ils restent pertinents.
+- Le contenu du WordPress `observatoire.samatech.cloud` n'est **pas repris** (décision du 8 décembre 2026). Seules les redirections 301 de ses anciennes URL seront conservées.
 
 ### Nouvelles collections
 
@@ -61,7 +61,7 @@ Mise à jour du 8 décembre 2026 : les contenus à reprendre viennent désormais
 | `chargeurs` | raison sociale, slug, filière, ville, adresse, e-mail, téléphone (format international), site web, position GPS (optionnelle), statut, source, date d'import |
 | `filieres` | nom, slug, ordre (Commerce général, Transit et autres, Industrie, Produits pétroliers, Mobilier et matériaux de construction, Produits agricoles, etc.) |
 
-Côté site, le répertoire devient une rubrique **Annuaire des chargeurs** : recherche par nom, filtres par filière et par ville, et fiche par entreprise. Avec plus de 1 000 entrées, la liste est paginée (50 par page), et la recherche passe par l'index Pagefind ou par un petit index JSON chargé à la demande, pour rester sous le budget de performance.
+Côté site, le répertoire devient une rubrique **Annuaire des chargeurs**. Raison sociale, filière et ville sont publiques ; **e-mail et téléphone sont réservés aux membres connectés** (ils ne figurent jamais dans les pages statiques). On y trouve : recherche par nom, filtres par filière et par ville, et fiche par entreprise. Avec plus de 1 000 entrées, la liste est paginée (50 par page), et la recherche passe par l'index Pagefind ou par un petit index JSON chargé à la demande, pour rester sous le budget de performance.
 
 ## 3. Architecture cible
 
@@ -214,9 +214,9 @@ Le vert, le jaune et le rouge sont aussi les couleurs du drapeau du Congo. Elles
 
 1. **Domaine final :** pas encore réservé (8 décembre 2026). Ce n'est pas bloquant : le développement et la recette se font sur un sous-domaine de test du serveur cloud. Le domaine doit être réservé avant l'étape 4 (mise en ligne). Prévoir aussi `admin.<domaine>` pour Directus.
 2. **Source des statistiques :** réglé (8 décembre 2026). Aujourd'hui la plateforme 4D Vision ; à terme, une plateforme statistique propre à l'ONT. Voir section 4 bis. Sources de contenu éditorial : ccc-cg.com (section 2 bis).
-6. **Contacts du répertoire des chargeurs :** les e-mails et téléphones des 1 079 entreprises sont-ils affichés à tous, comme sur ccc-cg.com, ou réservés aux membres ? Les réserver limite la collecte automatique d'adresses (spam).
-7. **PDF des bulletins statistiques 2023 à 2025 :** qui peut les fournir ?
-8. **Contenus du WordPress actuel :** les documents qui ne sont pas sur ccc-cg.com (PND, ZLECAf, perspectives 2023-2024) doivent-ils être repris ?
+6. **Contacts du répertoire des chargeurs :** réglé (8 décembre 2026). E-mails et téléphones **réservés aux membres** ; raison sociale, filière et ville restent publiques.
+7. **PDF des bulletins statistiques 2023 à 2025 :** à fournir par le Conseil Congolais des Chargeurs.
+8. **Contenus du WordPress actuel :** réglé (8 décembre 2026). Ils ne sont **pas** repris.
 3. **Traductions anglaises :** qui les rédige ? Une pré-traduction automatique relue par l'équipe est possible.
 4. **Membres :** qui peut devenir membre, et l'inscription est-elle libre, sur validation, ou uniquement créée par un administrateur ?
 5. **Logo :** le logo reçu est une image matricielle. Une version vectorielle (SVG, AI ou PDF) donnerait un rendu plus net ; sinon il sera redessiné en SVG à l'étape 2.
@@ -226,5 +226,5 @@ Le vert, le jaune et le rouge sont aussi les couleurs du drapeau du Congo. Elles
 | Étape | Contenu |
 |---|---|
 | 2. Design et prototype | Charte graphique à partir du logo, maquettes des pages clés, prototype Astro |
-| 3. Développement et migration | Docker Compose sur le serveur cloud, schéma Directus, script de migration **ccc-cg.com vers Directus** (répertoire des chargeurs, publications et PDF, actualités et photos), reprise éventuelle des contenus WordPress, site Astro complet |
+| 3. Développement et migration | Docker Compose sur le serveur cloud, schéma Directus, script de migration **ccc-cg.com vers Directus** (répertoire des chargeurs, publications et PDF, actualités et photos), site Astro complet |
 | 4. Mise en ligne | Redirections 301, tests de performance et de sécurité, guide des éditeurs, bascule du domaine |
