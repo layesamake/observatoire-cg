@@ -37,6 +37,14 @@ RUN \
   else echo "Lockfile not found." && exit 1; \
   fi
 
+# Outils d'exploitation (import initial depuis ccc-cg.com, synchronisation manuelle) :
+# sources complètes et dépendances, sans build Next.
+FROM deps AS outils
+WORKDIR /app
+COPY . .
+ENV NODE_ENV=production
+CMD ["sh", "-c", "npm run extraire && npm run charger"]
+
 # Production image, copy all the files and run next
 FROM base AS runner
 WORKDIR /app
