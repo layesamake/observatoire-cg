@@ -84,6 +84,16 @@ Tous les champs texte destinés au public ont une traduction FR/EN (interface «
 
 Les jeux de données pourront être importés depuis Excel ou CSV directement dans l'interface Directus.
 
+## 4 bis. Couche de données indépendante de la source
+
+Les statistiques viennent aujourd'hui de la plateforme **4D Vision**, et une plateforme propre à l'ONT doit la remplacer plus tard. Le site ne doit donc dépendre d'aucune des deux.
+
+- Les collections `jeux_de_donnees` et `observations` de Directus sont le format commun. Le site Astro ne lit que ce format.
+- Un **connecteur d'import** par source alimente ces collections : d'abord 4D Vision (API ou exports CSV/Excel, à vérifier), puis la future plateforme. Changer de source revient à remplacer le connecteur, sans toucher au site.
+- Chaque observation garde sa source et sa date d'import, pour la traçabilité.
+- En attendant le connecteur, les éditeurs peuvent importer un fichier CSV ou Excel dans Directus, et le site peut garder un lien vers 4D Vision pour les consultations avancées.
+- La future plateforme pourra elle-même s'appuyer sur ce schéma, voire sur Directus, pour éviter une double saisie.
+
 ## 5. Espace membre
 
 Rôles Directus :
@@ -173,7 +183,7 @@ Le vert, le jaune et le rouge sont aussi les couleurs du drapeau du Congo. Elles
 ## 8. Questions ouvertes
 
 1. **Domaine final :** pas encore réservé (8 décembre 2026). Ce n'est pas bloquant : le développement et la recette se font sur un sous-domaine de test du serveur cloud. Le domaine doit être réservé avant l'étape 4 (mise en ligne). Prévoir aussi `admin.<domaine>` pour Directus.
-2. **Source des statistiques :** les données des rubriques « bases de données » viennent-elles de la plateforme 4D Vision, de fichiers Excel, ou d'une autre application ? Faut-il une synchronisation automatique ?
+2. **Source des statistiques :** réglé (8 décembre 2026). Aujourd'hui la plateforme 4D Vision ; à terme, une plateforme statistique propre à l'ONT. Voir section 4 bis.
 3. **Traductions anglaises :** qui les rédige ? Une pré-traduction automatique relue par l'équipe est possible.
 4. **Membres :** qui peut devenir membre, et l'inscription est-elle libre, sur validation, ou uniquement créée par un administrateur ?
 5. **Logo :** le logo reçu est une image matricielle. Une version vectorielle (SVG, AI ou PDF) donnerait un rendu plus net ; sinon il sera redessiné en SVG à l'étape 2.
