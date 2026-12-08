@@ -35,6 +35,8 @@ services:
       SITE_REBUILD_URL: http://site:4322/__rebuild
       REBUILD_TOKEN: ${REBUILD_TOKEN:?REBUILD_TOKEN manquant}
       # Envoi d'e-mails (mot de passe oublié des membres)
+      SYNCHRO_ACTUALITES: ${SYNCHRO_ACTUALITES:-1}
+      SYNCHRO_STATUT: ${SYNCHRO_STATUT:-published}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}

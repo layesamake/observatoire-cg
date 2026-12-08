@@ -40,6 +40,15 @@ export const publicationReservee: CollectionBeforeChangeHook = ({ req, data }) =
 // Reconstruction du site public après une modification
 // ---------------------------------------------------------------------------
 let minuterie: NodeJS.Timeout | null = null
+/** Demande tout de suite une reconstruction du site public (utilisé par les tâches planifiées). */
+export async function demanderReconstruction(payload: { logger: { warn: (m: string) => void } }) {
+  const url = process.env.SITE_REBUILD_URL
+  if (!url) return
+  await fetch(url, { method: 'POST', headers: { authorization: `Bearer ${process.env.REBUILD_TOKEN ?? ''}` } }).catch((e) =>
+    payload.logger.warn(`Reconstruction du site impossible : ${e.message}`),
+  )
+}
+
 export const reconstruireSite: CollectionAfterChangeHook = ({ doc, req }) => {
   const url = process.env.SITE_REBUILD_URL
   if (!url || req.context?.migration) return doc

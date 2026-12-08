@@ -21,6 +21,8 @@ npm run dev
 # 3. Contenus repris de ccc-cg.com
 npm run extraire              # télécharge ccc-cg.com dans cms/migration/donnees/
 npm run charger               # charge les données dans Payload (relançable sans doublon)
+npm run synchro               # importe tout de suite les nouvelles actualités de ccc-cg.com
+                              # (le CMS le fait seul toutes les heures, à la minute 15)
 
 # 4. Site public (http://localhost:4321)
 cd ../site

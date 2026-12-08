@@ -17,6 +17,8 @@ import {
 } from './collections/contenus'
 import { Parametres } from './globals/Parametres'
 import { migrations } from './migrations'
+import { demanderReconstruction } from './outils'
+import { synchroniserActualites } from './synchro/actualitesCcc'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -71,6 +73,39 @@ export default buildConfig({
         },
       })
     : undefined,
+  // Tâches planifiées : import automatique des nouvelles actualités de ccc-cg.com.
+  // SYNCHRO_ACTUALITES=0 désactive l'import ; SYNCHRO_STATUT=draft les importe en brouillon.
+  jobs: {
+    tasks: [
+      {
+        slug: 'synchroniser-actualites-ccc',
+        label: 'Importer les nouvelles actualités de ccc-cg.com',
+        retries: 1,
+        // Toutes les heures, à la minute 15
+        schedule: [{ cron: process.env.SYNCHRO_CRON || '0 15 * * * *', queue: 'synchro' }],
+        outputSchema: [
+          { name: 'lues', type: 'number' },
+          { name: 'nouvelles', type: 'number' },
+          { name: 'titres', type: 'text' },
+        ],
+        handler: async ({ req }) => {
+          const statut = process.env.SYNCHRO_STATUT === 'draft' ? 'draft' : 'published'
+          const r = await synchroniserActualites(req.payload, { statut })
+          if (r.nouvelles.length) {
+            req.payload.logger.info(`Actualités ccc-cg.com : ${r.nouvelles.length} nouvelle(s) importée(s)`)
+            if (statut === 'published') await demanderReconstruction(req.payload)
+          }
+          return { output: { lues: r.lues, nouvelles: r.nouvelles.length, titres: r.nouvelles.join(' · ') } }
+        },
+      },
+    ],
+    autoRun: [{ cron: '0 * * * * *', queue: 'synchro' }],
+    shouldAutoRun: () => process.env.SYNCHRO_ACTUALITES !== '0',
+    jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
+      ...defaultJobsCollection,
+      admin: { ...defaultJobsCollection.admin, hidden: ({ user }) => (user as { role?: string } | null)?.role !== 'admin' },
+    }),
+  },
   sharp,
   telemetry: false,
 })

@@ -14,7 +14,8 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "extraire": "node migration/extraire-ccc.mjs",
-    "charger": "cross-env NODE_OPTIONS=--no-deprecation payload run migration/charger.ts"
+    "charger": "cross-env NODE_OPTIONS=--no-deprecation payload run migration/charger.ts",
+    "synchro": "cross-env NODE_OPTIONS=--no-deprecation payload run migration/synchro.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.95.0",
