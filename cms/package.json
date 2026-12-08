@@ -1,0 +1,11 @@
+{
+  "name": "observatoire-ont-cms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extraire": "node migration/extraire-ccc.mjs"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  }
+}

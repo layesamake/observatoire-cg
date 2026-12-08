@@ -1,0 +1,104 @@
+# Observatoire National des Transports : pile complète sur le serveur cloud.
+# Usage : cp .env.example .env, remplir les secrets, puis docker compose up -d
+name: ont
+
+services:
+  db:
+    image: postgis/postgis:16-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: directus
+      POSTGRES_USER: directus
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U directus -d directus"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Pas de port publié : la base n'est jamais exposée à Internet.
+
+  directus:
+    image: directus/directus:12.7.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PUBLIC_URL: https://${DOMAINE_ADMIN:?DOMAINE_ADMIN manquant}
+      SECRET: ${DIRECTUS_SECRET:?DIRECTUS_SECRET manquant}
+      DB_CLIENT: pg
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: directus
+      DB_USER: directus
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL manquant}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant}
+      DEFAULT_LANGUAGE: fr-FR
+      CORS_ENABLED: "true"
+      CORS_ORIGIN: https://${DOMAINE_SITE:?DOMAINE_SITE manquant}
+      # Fichiers (PDF, images) stockés sur le disque du serveur
+      STORAGE_LOCATIONS: local
+      STORAGE_LOCAL_ROOT: /directus/uploads
+      FILES_MAX_UPLOAD_SIZE: 100mb
+      # Sécurité
+      RATE_LIMITER_ENABLED: "true"
+      RATE_LIMITER_POINTS: "100"
+      RATE_LIMITER_DURATION: "1"
+      REFRESH_TOKEN_COOKIE_SECURE: "true"
+      REFRESH_TOKEN_COOKIE_SAME_SITE: lax
+      SESSION_COOKIE_SECURE: "true"
+      SESSION_COOKIE_SAME_SITE: lax
+      # Cache mémoire des réponses publiques
+      CACHE_ENABLED: "true"
+      CACHE_STORE: memory
+      CACHE_AUTO_PURGE: "true"
+      TELEMETRY: "false"
+      # Reconstruction du site à chaque publication (Flow Directus)
+      REBUILD_TOKEN: ${REBUILD_TOKEN}
+      FLOWS_ENV_ALLOW_LIST: REBUILD_TOKEN
+    volumes:
+      - directus-uploads:/directus/uploads
+      - directus-extensions:/directus/extensions
+
+  site:
+    build: ../site
+    restart: unless-stopped
+    depends_on:
+      - directus
+    environment:
+      DIRECTUS_URL: http://directus:8055
+      DIRECTUS_PUBLIC_URL: https://${DOMAINE_ADMIN}
+      DIRECTUS_TOKEN: ${SITE_DIRECTUS_TOKEN:?SITE_DIRECTUS_TOKEN manquant}
+      REBUILD_TOKEN: ${REBUILD_TOKEN:?REBUILD_TOKEN manquant}
+      SITE_URL: https://${DOMAINE_SITE}
+      HOST: 0.0.0.0
+      PORT: "4321"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - site
+      - directus
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAINE_SITE: ${DOMAINE_SITE}
+      DOMAINE_ADMIN: ${DOMAINE_ADMIN}
+      EMAIL_ACME: ${ADMIN_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  directus-uploads:
+  directus-extensions:
+  caddy-data:
+  caddy-config:

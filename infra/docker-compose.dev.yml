@@ -1,0 +1,46 @@
+# Environnement de développement local : PostgreSQL + Directus sur http://localhost:8055
+# Usage : docker compose -f infra/docker-compose.dev.yml up -d
+name: ont-dev
+
+services:
+  db:
+    image: postgis/postgis:16-3.5-alpine
+    environment:
+      POSTGRES_DB: directus
+      POSTGRES_USER: directus
+      POSTGRES_PASSWORD: directus
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U directus -d directus"]
+      interval: 3s
+      retries: 30
+
+  directus:
+    image: directus/directus:12.7.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8055:8055"
+    environment:
+      PUBLIC_URL: http://localhost:8055
+      SECRET: dev-secret-ne-pas-utiliser-en-production
+      DB_CLIENT: pg
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: directus
+      DB_USER: directus
+      DB_PASSWORD: directus
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: admin-dev
+      DEFAULT_LANGUAGE: fr-FR
+      CORS_ENABLED: "true"
+      CORS_ORIGIN: "true"
+      TELEMETRY: "false"
+    volumes:
+      - uploads:/directus/uploads
+
+volumes:
+  db-data:
+  uploads:

@@ -1,0 +1,5 @@
+node_modules/
+# Données extraites : elles contiennent les contacts des chargeurs, réservés aux membres.
+# Elles ne doivent jamais être publiées dans le dépôt (il est public).
+migration/donnees/
+migration/cache/
