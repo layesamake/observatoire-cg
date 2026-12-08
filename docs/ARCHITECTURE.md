@@ -135,13 +135,26 @@ Côté site, les pages `/espace-membre/*` sont rendues par le serveur Astro. La 
 
 La table complète sera générée automatiquement par le script de migration (étape 3).
 
+## 7 bis. Couleurs du logo
+
+Relevées sur le logo fourni (`docs/brand/logo-ccc.webp`). Elles serviront de base à la charte graphique de l'étape 2.
+
+| Couleur | Valeur | Usage envisagé |
+|---|---|---|
+| Bleu ardoise (globe) | `#4A5774` | Couleur principale : en-tête, titres, liens |
+| Vert (transport routier) | `#058F42` | Couleur secondaire, indicateurs positifs |
+| Jaune (transport ferroviaire) | `#F7C404` | Accent, mises en avant |
+| Rouge (transport aérien) | `#D6261D` | Accent, alertes, appels à l'action |
+
+Le vert, le jaune et le rouge sont aussi les couleurs du drapeau du Congo. Elles pourront servir de code couleur par mode de transport dans les graphiques et les cartes.
+
 ## 8. Questions ouvertes
 
 1. **Domaine final :** le nouveau site remplacera-t-il `observatoire.samatech.cloud`, ou un domaine officiel (par exemple `observatoire-ccc.cg`) ?
 2. **Source des statistiques :** les données des rubriques « bases de données » viennent-elles de la plateforme 4D Vision, de fichiers Excel, ou d'une autre application ? Faut-il une synchronisation automatique ?
 3. **Traductions anglaises :** qui les rédige ? Une pré-traduction automatique relue par l'équipe est possible.
 4. **Membres :** qui peut devenir membre, et l'inscription est-elle libre, sur validation, ou uniquement créée par un administrateur ?
-5. **Logo :** un fichier vectoriel (SVG, AI ou PDF) du logo est-il disponible ? Il servira de base à la charte graphique.
+5. **Logo :** le logo reçu est une image matricielle. Une version vectorielle (SVG, AI ou PDF) donnerait un rendu plus net ; sinon il sera redessiné en SVG à l'étape 2.
 
 ## 9. Suite du plan
 
