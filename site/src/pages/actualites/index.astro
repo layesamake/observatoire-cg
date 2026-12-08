@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import actualites from '../../data/actualites.json';
+import { dateFr } from '../../i18n';
+---
+<Base titre="Actualités">
+  <section class="section">
+    <div class="conteneur">
+      <p class="fil"><a href="/">Accueil</a> / Actualités</p>
+      <h1>Actualités</h1>
+      <div class="grille">
+        {actualites.map((a) => (
+          <article class="carte">
+            <time class="meta" datetime={a.date}>{dateFr(a.date)}</time>
+            <h3><a href={`/actualites/${a.slug}/`}>{a.titre}</a></h3>
+            <p>{a.chapo}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base titre="Contact">
+  <section class="section">
+    <div class="conteneur" style="max-width: 40rem">
+      <p class="fil"><a href="/">Accueil</a> / Contact</p>
+      <h1>Nous contacter</h1>
+      <p>Observatoire National des Transports, Conseil Congolais des Chargeurs, Pointe-Noire, République du Congo.</p>
+      <form class="formulaire" method="post" action="#">
+        <label>Nom <input name="nom" autocomplete="name" required /></label>
+        <label>E-mail <input name="email" type="email" autocomplete="email" required /></label>
+        <label>Objet
+          <select name="objet"><option>Demande de données</option><option>Publication</option><option>Partenariat</option><option>Autre</option></select>
+        </label>
+        <label>Message <textarea name="message" rows="5" required></textarea></label>
+        <button class="btn" type="submit">Envoyer</button>
+        <p class="meta">Prototype : le formulaire sera relié au CMS à l'étape 3.</p>
+      </form>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .formulaire { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .formulaire label { display: grid; gap: .35rem; font-weight: 600; font-size: .92rem; }
+  .formulaire input, .formulaire select, .formulaire textarea { font: inherit; font-weight: 400; min-height: 44px; padding: .6rem .8rem; border: 1px solid #b9c0cf; border-radius: 8px; background: var(--blanc); }
+  .formulaire button { justify-self: start; }
+</style>

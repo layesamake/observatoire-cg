@@ -1,0 +1,58 @@
+---
+// Carte interactive : rien n'est chargé tant que le visiteur ne la demande pas.
+// La bibliothèque Leaflet (environ 40 Ko) et les tuiles OpenStreetMap sont chargées au clic.
+import { modes } from '../i18n';
+interface Acteur { nom: string; mode: string; ville: string; lat: number; lng: number }
+interface Props { acteurs: Acteur[] }
+const { acteurs } = Astro.props;
+---
+<div class="carte-geo" data-acteurs={JSON.stringify(acteurs)}>
+  <div class="zone" id="zone-carte">
+    <button type="button" class="btn" data-charger>Afficher la carte interactive</button>
+    <p>Les fonds de carte proviennent d'OpenStreetMap et ne sont chargés qu'à la demande.</p>
+  </div>
+  <ul class="liste">
+    {acteurs.map((a) => (
+      <li style={`--c: var(--mode-${a.mode})`}><span class="pastille"><i></i>{modes[a.mode]}</span> <strong>{a.nom}</strong> <span class="ville">{a.ville}</span></li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  const bloc = document.querySelector<HTMLElement>('.carte-geo');
+  const bouton = bloc?.querySelector<HTMLButtonElement>('[data-charger]');
+  bouton?.addEventListener('click', async () => {
+    bouton.disabled = true;
+    bouton.textContent = 'Chargement…';
+    const [{ default: L }] = await Promise.all([
+      import('leaflet'),
+      import('leaflet/dist/leaflet.css'),
+    ]);
+    const zone = bloc!.querySelector<HTMLElement>('#zone-carte')!;
+    zone.innerHTML = '';
+    zone.classList.add('active');
+    const couleurs: Record<string, string> = { maritime: '#4a5774', routier: '#058f42', ferroviaire: '#c79d00', aerien: '#d6261d', fluvial: '#2b7bb9' };
+    const carte = L.map(zone, { scrollWheelZoom: false }).setView([-4.4, 13.4], 7);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© contributeurs OpenStreetMap',
+    }).addTo(carte);
+    for (const a of JSON.parse(bloc!.dataset.acteurs!)) {
+      L.circleMarker([a.lat, a.lng], { radius: 9, color: '#fff', weight: 2, fillColor: couleurs[a.mode] ?? '#4a5774', fillOpacity: 1 })
+        .addTo(carte)
+        .bindPopup(`<strong>${a.nom}</strong><br>${a.ville}`);
+    }
+  });
+</script>
+
+<style>
+  .carte-geo { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .zone { min-height: 320px; border-radius: var(--r); border: 1px dashed var(--bleu); display: grid; place-content: center; justify-items: center; gap: .5rem; text-align: center; padding: 1rem;
+    background: repeating-linear-gradient(135deg, var(--bleu-clair) 0 12px, #f1f3f8 12px 24px); }
+  .zone p { margin: 0; font-size: .85rem; color: var(--gris); max-width: 26rem; }
+  :global(.zone.active) { display: block; padding: 0; border-style: solid; min-height: 380px; }
+  .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .liste li { background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); padding: .6rem .8rem; font-size: .9rem; }
+  .ville { color: var(--gris); }
+  @media (min-width: 60rem) { .carte-geo { grid-template-columns: 2fr 1fr; } .liste { grid-template-columns: 1fr; align-content: start; } }
+</style>

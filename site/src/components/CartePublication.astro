@@ -1,0 +1,22 @@
+---
+import { typesPublication, modes, dateFr } from '../i18n';
+interface Props { p: { slug: string; titre: string; type: string; date: string; mode: string; acces: string; resume: string } }
+const { p } = Astro.props;
+---
+<article class="carte pub" data-type={p.type} style={`--c: var(--mode-${p.mode})`}>
+  <div class="bandeau" aria-hidden="true"></div>
+  <div class="meta">
+    <span class="pastille"><i></i>{typesPublication[p.type]}</span>
+    {p.acces === 'membres' && <span class="pastille pastille--membres">Réservé aux membres</span>}
+  </div>
+  <h3><a href={`/publications/${p.slug}/`}>{p.titre}</a></h3>
+  <p>{p.resume}</p>
+  <div class="meta"><time datetime={p.date}>{dateFr(p.date)}</time><span>{modes[p.mode]}</span></div>
+</article>
+<style>
+  .pub { padding-top: 1.5rem; overflow: hidden; }
+  .bandeau { position: absolute; inset: 0 0 auto; height: 5px; background: var(--c); }
+  h3 { font-size: 1.05rem; }
+  .pub > p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta:last-child { margin-top: auto; padding-top: .5rem; }
+</style>

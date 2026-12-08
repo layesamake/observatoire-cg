@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import actualites from '../../data/actualites.json';
+import { dateFr } from '../../i18n';
+export function getStaticPaths() {
+  return actualites.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props;
+---
+<Base titre={a.titre} description={a.chapo}>
+  <article class="section">
+    <div class="conteneur" style="max-width: 46rem">
+      <p class="fil"><a href="/">Accueil</a> / <a href="/actualites/">Actualités</a></p>
+      <time class="meta" datetime={a.date}>{dateFr(a.date)}</time>
+      <h1>{a.titre}</h1>
+      <p><strong>{a.chapo}</strong></p>
+      <p class="avertissement">Le texte complet de l'article sera repris depuis le site actuel lors de la migration (étape 3).</p>
+    </div>
+  </article>
+</Base>

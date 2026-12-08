@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "bulletin-statistique-marchandises-exportation-2023",
+    "titre": "Bulletin statistique des marchandises à l'exportation",
+    "type": "bulletins-statistiques",
+    "date": "2024-12-24",
+    "annee": 2023,
+    "mode": "maritime",
+    "acces": "public",
+    "resume": "Volumes et valeurs des marchandises exportées par le Congo en 2023, par produit, par port et par pays de destination.",
+    "pdf": "https://observatoire.samatech.cloud/wp-content/uploads/2024/12/ccc-bulletin-export-2023.pdf"
+  },
+  {
+    "slug": "strategie-nationale-zlecaf-congo-2021-2030",
+    "titre": "Stratégie nationale de mise en œuvre de la ZLECAf en République du Congo (2021-2030)",
+    "type": "etudes",
+    "date": "2024-12-25",
+    "annee": 2021,
+    "mode": "multimodal",
+    "acces": "public",
+    "resume": "Perspectives, défis et opportunités de la Zone de libre-échange continentale africaine pour l'économie et les transports congolais.",
+    "pdf": "https://observatoire.samatech.cloud/wp-content/uploads/2024/12/strategie-zlecaf-congo-derniere-version1.pdf"
+  },
+  {
+    "slug": "perspectives-economie-congolaise-2023-2024",
+    "titre": "Perspectives de l'économie congolaise : état des lieux, défis et opportunités pour 2023-2024",
+    "type": "notes-de-conjoncture",
+    "date": "2024-12-25",
+    "annee": 2023,
+    "mode": "multimodal",
+    "acces": "membres",
+    "resume": "Analyse de la conjoncture économique et de ses effets sur la demande de transport. Texte de présentation à réécrire lors de la migration.",
+    "pdf": "https://observatoire.samatech.cloud/wp-content/uploads/2024/12/perspectives-de-leconomie-congolaise.pdf"
+  },
+  {
+    "slug": "plan-national-de-developpement-2022-2026",
+    "titre": "Plan national de développement (PND) 2022-2026",
+    "type": "autres-publications",
+    "date": "2024-12-25",
+    "annee": 2022,
+    "mode": "multimodal",
+    "acces": "public",
+    "resume": "Document de référence du gouvernement pour la période 2022-2026, dont le volet infrastructures et transports.",
+    "pdf": "https://observatoire.samatech.cloud/wp-content/uploads/2024/12/pnd2022-2026.pdf"
+  }
+]

@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import publications from '../../data/publications.json';
+import { typesPublication, modes, dateFr } from '../../i18n';
+
+export function getStaticPaths() {
+  return publications.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const membres = p.acces === 'membres';
+---
+<Base titre={p.titre} description={p.resume}>
+  <article class="section">
+    <div class="conteneur doc" style={`--c: var(--mode-${p.mode})`}>
+      <p class="fil"><a href="/">Accueil</a> / <a href="/publications/">Publications</a> / {typesPublication[p.type]}</p>
+      <div class="meta"><span class="pastille"><i></i>{typesPublication[p.type]}</span>{membres && <span class="pastille pastille--membres">Réservé aux membres</span>}</div>
+      <h1>{p.titre}</h1>
+      <dl class="fiche">
+        <div><dt>Publié le</dt><dd>{dateFr(p.date)}</dd></div>
+        <div><dt>Année de référence</dt><dd>{p.annee}</dd></div>
+        <div><dt>Mode de transport</dt><dd>{modes[p.mode]}</dd></div>
+        <div><dt>Format</dt><dd>PDF</dd></div>
+      </dl>
+      <h2>Résumé</h2>
+      <p>{p.resume}</p>
+      <div class="telecharger">
+        {membres ? (
+          <>
+            <p>Ce document est réservé aux membres de l'Observatoire.</p>
+            <a class="btn" href="/espace-membre/">Se connecter pour le télécharger</a>
+          </>
+        ) : (
+          <a class="btn" href={p.pdf} rel="noopener">Télécharger le PDF</a>
+        )}
+      </div>
+    </div>
+  </article>
+</Base>
+<style>
+  .doc { max-width: 50rem; }
+  .doc .meta { margin-bottom: 1rem; }
+  .fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1px; background: var(--bordure); border: 1px solid var(--bordure); border-radius: var(--r); overflow: hidden; margin: 1.5rem 0 2rem; }
+  .fiche div { background: var(--blanc); padding: .75rem 1rem; }
+  dt { font-size: .78rem; color: var(--gris); text-transform: uppercase; letter-spacing: .05em; }
+  dd { margin: 0; font-weight: 600; }
+  .telecharger { margin-top: 2rem; padding: 1.25rem; border-radius: var(--r); background: var(--bleu-clair); border-left: 5px solid var(--c); }
+  .telecharger p { margin-top: 0; }
+</style>

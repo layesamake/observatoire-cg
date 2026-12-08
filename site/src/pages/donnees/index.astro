@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import GraphiqueBarres from '../../components/GraphiqueBarres.astro';
+import CarteActeurs from '../../components/CarteActeurs.astro';
+import stats from '../../data/exemple-stats.json';
+const fmt = (v: number) => v.toLocaleString('fr-FR', { minimumFractionDigits: 1 });
+const csv = 'data:text/csv;charset=utf-8,' + encodeURIComponent(
+  ['annee;importations;exportations;total', ...stats.series.map((s) => `${s.annee};${s.import};${s.export};${(s.import + s.export).toFixed(1)}`)].join('\n'),
+);
+---
+<Base titre="Données et analyses" description="Statistiques, tableaux de bord et carte des acteurs du transport au Congo.">
+  <section class="section">
+    <div class="conteneur pile">
+      <div>
+        <p class="fil"><a href="/">Accueil</a> / Données</p>
+        <h1>Données et analyses</h1>
+        <p class="avertissement"><strong>Prototype :</strong> les chiffres de cette page sont fictifs. Ils seront alimentés par l'import depuis la plateforme 4D Vision, puis par la future plateforme statistique de l'ONT.</p>
+      </div>
+
+      <GraphiqueBarres titre={stats.titre} unite={stats.unite} series={stats.series} />
+
+      <div class="tableau-bloc">
+        <div class="section-tete">
+          <h2>Tableau détaillé</h2>
+          <a class="btn btn--contour" href={csv} download="trafic-pointe-noire.csv">Télécharger en CSV</a>
+        </div>
+        <div class="defilement" tabindex="0" role="region" aria-label="Tableau du trafic, défilable horizontalement">
+          <table>
+            <caption class="visuellement-cache">{stats.titre}, en {stats.unite}</caption>
+            <thead><tr><th scope="col">Année</th><th scope="col">Importations</th><th scope="col">Exportations</th><th scope="col">Total</th><th scope="col">Évolution</th></tr></thead>
+            <tbody>
+              {stats.series.map((s, i) => {
+                const total = s.import + s.export;
+                const prec = i ? stats.series[i - 1].import + stats.series[i - 1].export : null;
+                const evo = prec ? ((total - prec) / prec) * 100 : null;
+                return (
+                  <tr>
+                    <th scope="row">{s.annee}</th><td>{fmt(s.import)}</td><td>{fmt(s.export)}</td><td>{fmt(total)}</td>
+                    <td class={evo === null ? '' : evo >= 0 ? 'hausse' : 'baisse'}>{evo === null ? '–' : `${evo >= 0 ? '+' : ''}${evo.toFixed(1).replace('.', ',')} %`}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2>Carte des acteurs du transport</h2>
+        <CarteActeurs acteurs={stats.acteurs} />
+      </div>
+
+      <div class="membres">
+        <h2>Données détaillées</h2>
+        <p>Les séries complètes par produit, par port et par pays sont accessibles aux membres, avec export Excel et CSV.</p>
+        <a class="btn" href="/espace-membre/">Accéder à l'espace membre</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .pile { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }
+  .defilement { overflow-x: auto; border: 1px solid var(--bordure); border-radius: var(--r); background: var(--blanc); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 34rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: .7rem 1rem; text-align: right; border-bottom: 1px solid var(--bordure); }
+  th:first-child { text-align: left; }
+  thead th { background: var(--bleu-fonce); color: var(--blanc); font-weight: 600; }
+  tbody tr:nth-child(even) { background: var(--fond); }
+  .hausse { color: var(--vert-texte); font-weight: 600; }
+  .baisse { color: var(--rouge); font-weight: 600; }
+  .membres { background: var(--bleu-nuit); color: #dfe4ee; border-radius: var(--r); padding: clamp(1.25rem, 4vw, 2rem); border-top: 5px solid var(--jaune); }
+  .membres h2 { color: var(--blanc); }
+</style>

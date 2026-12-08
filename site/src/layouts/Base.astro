@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import type { Langue } from '../i18n';
+
+interface Props {
+  titre: string;
+  description?: string;
+  langue?: Langue;
+}
+const { titre, description = "Données, études et statistiques sur les transports et le commerce extérieur de la République du Congo.", langue = 'fr' } = Astro.props;
+const titreComplet = titre === 'Accueil' || titre === 'Home' ? 'Observatoire National des Transports du Congo' : `${titre} · ONT Congo`;
+const canonique = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang={langue}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    <link rel="alternate" hreflang="fr" href={new URL('/', Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL('/en/', Astro.site)} />
+    <meta name="theme-color" content="#2e3850" />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preload" href="/fonts/josefin-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="visuellement-cache" href="#contenu">Aller au contenu</a>
+    <Entete langue={langue} />
+    <main id="contenu" data-pagefind-body>
+      <slot />
+    </main>
+    <Pied langue={langue} />
+  </body>
+</html>

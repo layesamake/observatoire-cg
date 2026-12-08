@@ -1,0 +1,42 @@
+---
+import liens from '../data/liens.json';
+import { ui, type Langue } from '../i18n';
+interface Props { langue: Langue }
+const t = ui[Astro.props.langue];
+---
+<footer class="pied">
+  <div class="conteneur colonnes">
+    <div>
+      <p class="nom">{t.nom}</p>
+      <p>{t.pied}</p>
+    </div>
+    <div>
+      <p class="titre">{t.contact}</p>
+      <address>
+        Conseil Congolais des Chargeurs<br />
+        Pointe-Noire, République du Congo<br />
+        <a href="/contact/">Formulaire de contact</a>
+      </address>
+    </div>
+    <div>
+      <p class="titre">{t.liensUtiles}</p>
+      <ul>{liens.slice(0, 6).map((l) => <li>{l}</li>)}</ul>
+    </div>
+  </div>
+  <div class="conteneur bas">
+    <span>© {new Date().getFullYear()} Observatoire National des Transports du Congo</span>
+    <span>Prototype : contenus et données d'exemple</span>
+  </div>
+  <div class="tricolore"></div>
+</footer>
+
+<style>
+  .pied { background: var(--bleu-nuit); color: #c9cfdc; font-size: .92rem; margin-top: 0; }
+  .colonnes { display: grid; gap: 2rem; padding-block: 3rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .nom { font: 700 1.15rem/1.2 var(--police-titre); color: var(--blanc); }
+  .titre { font: 700 .8rem/1 var(--police-titre); text-transform: uppercase; letter-spacing: .08em; color: var(--jaune); margin-bottom: 1rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+  address { font-style: normal; }
+  a { color: var(--blanc); }
+  .bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding-block: 1.25rem; border-top: 1px solid rgb(255 255 255 / .12); font-size: .8rem; }
+</style>
