@@ -1,3 +1,5 @@
-# observatoire-cg
+# Observatoire National des Transports du Congo — refonte du site
 
-Refonte du site de l'Observatoire National des Transports du Congo.
+Nouvelle version du site de l'ONT : front-end **Astro**, CMS headless **Directus**.
+
+- [Architecture et plan](docs/ARCHITECTURE.md)
