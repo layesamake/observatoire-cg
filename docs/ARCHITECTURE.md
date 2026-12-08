@@ -172,7 +172,7 @@ Le vert, le jaune et le rouge sont aussi les couleurs du drapeau du Congo. Elles
 
 ## 8. Questions ouvertes
 
-1. **Domaine final :** le nouveau site remplacera-t-il `observatoire.samatech.cloud`, ou un domaine officiel (par exemple `observatoire-ccc.cg`) ?
+1. **Domaine final :** pas encore réservé (8 décembre 2026). Ce n'est pas bloquant : le développement et la recette se font sur un sous-domaine de test du serveur cloud. Le domaine doit être réservé avant l'étape 4 (mise en ligne). Prévoir aussi `admin.<domaine>` pour Directus.
 2. **Source des statistiques :** les données des rubriques « bases de données » viennent-elles de la plateforme 4D Vision, de fichiers Excel, ou d'une autre application ? Faut-il une synchronisation automatique ?
 3. **Traductions anglaises :** qui les rédige ? Une pré-traduction automatique relue par l'équipe est possible.
 4. **Membres :** qui peut devenir membre, et l'inscription est-elle libre, sur validation, ou uniquement créée par un administrateur ?
