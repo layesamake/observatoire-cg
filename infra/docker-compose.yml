@@ -7,71 +7,50 @@ services:
     image: postgis/postgis:16-3.5-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: directus
-      POSTGRES_USER: directus
+      POSTGRES_DB: payload
+      POSTGRES_USER: payload
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant}
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U directus -d directus"]
+      test: ["CMD-SHELL", "pg_isready -U payload -d payload"]
       interval: 5s
       timeout: 5s
       retries: 20
     # Pas de port publié : la base n'est jamais exposée à Internet.
 
-  directus:
-    image: directus/directus:12.7.0
+  cms:
+    build: ../cms
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      PUBLIC_URL: https://${DOMAINE_ADMIN:?DOMAINE_ADMIN manquant}
-      SECRET: ${DIRECTUS_SECRET:?DIRECTUS_SECRET manquant}
-      DB_CLIENT: pg
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_DATABASE: directus
-      DB_USER: directus
-      DB_PASSWORD: ${DB_PASSWORD}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL manquant}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant}
-      DEFAULT_LANGUAGE: fr-FR
-      CORS_ENABLED: "true"
-      CORS_ORIGIN: https://${DOMAINE_SITE:?DOMAINE_SITE manquant}
-      # Fichiers (PDF, images) stockés sur le disque du serveur
-      STORAGE_LOCATIONS: local
-      STORAGE_LOCAL_ROOT: /directus/uploads
-      FILES_MAX_UPLOAD_SIZE: 100mb
-      # Sécurité
-      RATE_LIMITER_ENABLED: "true"
-      RATE_LIMITER_POINTS: "100"
-      RATE_LIMITER_DURATION: "1"
-      REFRESH_TOKEN_COOKIE_SECURE: "true"
-      REFRESH_TOKEN_COOKIE_SAME_SITE: lax
-      SESSION_COOKIE_SECURE: "true"
-      SESSION_COOKIE_SAME_SITE: lax
-      # Cache mémoire des réponses publiques
-      CACHE_ENABLED: "true"
-      CACHE_STORE: memory
-      CACHE_AUTO_PURGE: "true"
-      TELEMETRY: "false"
-      # Reconstruction du site à chaque publication (Flow Directus)
-      REBUILD_TOKEN: ${REBUILD_TOKEN}
-      FLOWS_ENV_ALLOW_LIST: REBUILD_TOKEN
+      NODE_ENV: production
+      DATABASE_URL: postgres://payload:${DB_PASSWORD}@db:5432/payload
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET manquant}
+      PAYLOAD_PUBLIC_URL: https://${DOMAINE_ADMIN:?DOMAINE_ADMIN manquant}
+      SITE_URL: https://${DOMAINE_SITE:?DOMAINE_SITE manquant}
+      # Reconstruction du site après chaque publication
+      SITE_REBUILD_URL: http://site:4321/__rebuild
+      REBUILD_TOKEN: ${REBUILD_TOKEN:?REBUILD_TOKEN manquant}
+      # Envoi d'e-mails (mot de passe oublié des membres)
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
     volumes:
-      - directus-uploads:/directus/uploads
-      - directus-extensions:/directus/extensions
+      - uploads:/data/uploads
 
   site:
     build: ../site
     restart: unless-stopped
     depends_on:
-      - directus
+      - cms
     environment:
-      DIRECTUS_URL: http://directus:8055
-      DIRECTUS_PUBLIC_URL: https://${DOMAINE_ADMIN}
-      DIRECTUS_TOKEN: ${SITE_DIRECTUS_TOKEN:?SITE_DIRECTUS_TOKEN manquant}
+      CMS_URL: http://cms:3000
+      CMS_PUBLIC_URL: https://${DOMAINE_ADMIN}
       REBUILD_TOKEN: ${REBUILD_TOKEN:?REBUILD_TOKEN manquant}
       SITE_URL: https://${DOMAINE_SITE}
       HOST: 0.0.0.0
@@ -82,7 +61,7 @@ services:
     restart: unless-stopped
     depends_on:
       - site
-      - directus
+      - cms
     ports:
       - "80:80"
       - "443:443"
@@ -98,7 +77,6 @@ services:
 
 volumes:
   db-data:
-  directus-uploads:
-  directus-extensions:
+  uploads:
   caddy-data:
   caddy-config:

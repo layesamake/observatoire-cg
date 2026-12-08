@@ -25,8 +25,8 @@
 	reverse_proxy site:4321
 }
 
-# Administration (Directus)
+# Administration et API (Payload)
 {$DOMAINE_ADMIN} {
 	import securite
-	reverse_proxy directus:8055
+	reverse_proxy cms:3000
 }
