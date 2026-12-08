@@ -108,6 +108,28 @@ Côté site, les pages `/espace-membre/*` sont rendues par le serveur Astro. La 
 - **Tableaux :** tri, filtres et export CSV.
 - **Accessibilité et SEO :** objectif Lighthouse 95+ sur mobile, plan du site XML, données structurées, images optimisées par Astro.
 
+### Exigences mobile et performance
+
+Le site est conçu **mobile d'abord** : chaque page est pensée pour un téléphone, puis élargie pour la tablette et l'ordinateur. Le budget de performance ci-dessous est une exigence, vérifiée automatiquement à chaque modification.
+
+| Indicateur (mobile, réseau 4G) | Objectif |
+|---|---|
+| Score Lighthouse Performance | 95 ou plus |
+| LCP (affichage du contenu principal) | moins de 1,5 s |
+| CLS (stabilité de la mise en page) | moins de 0,05 |
+| INP (réactivité) | moins de 150 ms |
+| JavaScript sur une page de contenu | moins de 30 Ko compressés (zéro sur la plupart des pages) |
+| Poids total d'une page de contenu | moins de 500 Ko |
+
+Moyens retenus :
+
+- Pages HTML pré-générées, servies avec compression Brotli et cache long sur les fichiers statiques.
+- Images converties en AVIF et WebP, à plusieurs tailles (`srcset`), chargées en différé sauf l'image principale.
+- Police Josefin Sans hébergée sur le site, réduite aux caractères utilisés, avec `font-display: swap` ; texte courant en police système.
+- Composants interactifs (graphiques, cartes, filtres) chargés seulement quand ils deviennent visibles (îlots Astro).
+- Menu, recherche et tableaux utilisables au doigt, avec des cibles tactiles d'au moins 44 px.
+- Contrôle automatique Lighthouse dans GitHub Actions : une modification qui dépasse le budget est signalée.
+
 ## 7. Arborescence proposée et redirections
 
 | Nouvelle URL | Ancienne URL (redirection 301) |
