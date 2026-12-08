@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { equipe, estEquipe, estMembre, redaction } from '../outils'
+import { reconstruireSite, equipe, estEquipe, estMembre, redaction } from '../outils'
 
 // Documents PDF. Le téléchargement d'un document « Réservé aux membres » exige une connexion :
 // Payload vérifie ce droit avant de servir le fichier.
@@ -13,6 +13,7 @@ export const Documents: CollectionConfig = {
     update: equipe,
     delete: redaction,
   },
+  hooks: { afterChange: [reconstruireSite] },
   upload: {
     staticDir: process.env.UPLOADS_DIR ? `${process.env.UPLOADS_DIR}/documents` : 'documents',
     mimeTypes: ['application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],

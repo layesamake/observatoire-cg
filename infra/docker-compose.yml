@@ -32,7 +32,7 @@ services:
       PAYLOAD_PUBLIC_URL: https://${DOMAINE_ADMIN:?DOMAINE_ADMIN manquant}
       SITE_URL: https://${DOMAINE_SITE:?DOMAINE_SITE manquant}
       # Reconstruction du site après chaque publication
-      SITE_REBUILD_URL: http://site:4321/__rebuild
+      SITE_REBUILD_URL: http://site:4322/__rebuild
       REBUILD_TOKEN: ${REBUILD_TOKEN:?REBUILD_TOKEN manquant}
       # Envoi d'e-mails (mot de passe oublié des membres)
       SMTP_HOST: ${SMTP_HOST:-}

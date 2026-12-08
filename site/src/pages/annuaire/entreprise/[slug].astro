@@ -22,8 +22,8 @@ const filiere = c.filiere ? (await nomsFilieres()).get(c.filiere) : null;
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 1a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v3h6V6a3 3 0 0 0-3-3z"/></svg>
         <div>
           <p><strong>Coordonnées réservées aux membres</strong></p>
-          <p>E-mail et téléphone de l'entreprise sont accessibles après connexion à l'espace membre.</p>
-          <a class="btn" href="/espace-membre/">Se connecter</a>
+          <p>E-mail et téléphone de l'entreprise sont accessibles aux membres connectés.</p>
+          <a class="btn" href={`/espace-membre/chargeurs/${c.slug}/`} rel="nofollow">Voir les coordonnées</a>
         </div>
       </div>
     </div>

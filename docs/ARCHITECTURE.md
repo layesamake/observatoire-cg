@@ -7,9 +7,9 @@ Document d'architecture, étape 1 du plan de refonte. Version du 8 décembre 202
 | Objectif | Réponse technique |
 |---|---|
 | Performance | Site public généré en statique par **Astro**, servi derrière un CDN ou un cache. Très peu de JavaScript côté navigateur. |
-| Sécurité | Plus de WordPress ni de plugins exposés. Le CMS (**Directus**) est isolé sur un sous-domaine d'administration, la base de données n'est pas accessible depuis Internet. |
+| Sécurité | Plus de WordPress ni de plugins exposés. Le CMS (**Payload**) est isolé sur un sous-domaine d'administration, la base de données n'est pas accessible depuis Internet. |
 | Design | Nouvelle charte graphique dérivée du logo actuel (étape 2). |
-| Facilité d'édition | Interface Directus en français, formulaires simples, aperçu avant publication, rôles et droits par profil. |
+| Facilité d'édition | Interface d'administration Payload en français, formulaires simples, aperçu avant publication, rôles et droits par profil. |
 | Nouvelles fonctions | Cartes, tableaux de données, graphiques, recherche, espace membre, site bilingue FR/EN. |
 
 ## 2. Inventaire du site actuel
@@ -38,7 +38,7 @@ Relevé via l'API publique WordPress (`/wp-json/wp/v2`) le 8 décembre 2026.
 
 Mise à jour du 8 décembre 2026 : les contenus à reprendre viennent désormais du site du **Conseil Congolais des Chargeurs**, ccc-cg.com. Les pages ont été relevées le même jour.
 
-| Page source | Contenu | Volume | Destination dans Directus |
+| Page source | Contenu | Volume | Destination dans le CMS |
 |---|---|---|---|
 | [/chargeurs](https://www.ccc-cg.com/chargeurs) | Répertoire des chargeurs : raison sociale, ville, e-mail, téléphone, filière | **1 079 entreprises**, 17 filières environ (Commerce général 480, Transit 146, Industrie 91, Produits pétroliers 76…) | `chargeurs` + `filieres` (nouvelles collections) |
 | [/statistiquedossier](https://www.ccc-cg.com/statistiquedossier) | Bulletins statistiques | 3 (2023, 2024, 2025), avec image de couverture | `publications`, type Bulletin statistique |
@@ -47,7 +47,7 @@ Mise à jour du 8 décembre 2026 : les contenus à reprendre viennent désormais
 
 **Constats techniques :**
 
-- Le site ccc-cg.com est une application PHP (probablement Laravel) **sans API publique**. La reprise se fera par extraction des pages HTML (script de migration), une seule fois, puis les éditeurs travailleront dans Directus.
+- Le site ccc-cg.com est une application PHP (probablement Laravel) **sans API publique**. La reprise se fera par extraction des pages HTML (script de migration), une seule fois, puis les éditeurs travailleront dans Payload.
 - **Bulletins statistiques :** les pages n'exposent que les images de couverture, pas les fichiers. Les PDF des bulletins 2023, 2024 et 2025 doivent être fournis par le CCC ou récupérés depuis le visualiseur du site.
 - **Autres publications :** les 18 PDF sont en ligne sous `/pdf/`, mais sans date, sans résumé et avec des titres parfois techniques (« Bulletin A », « Rapportdddd.pdf »). Chaque document devra être qualifié : titre, type, date, année, mode de transport, résumé.
 - **Actualités :** les dates sont relatives (« il y a 9 mois ») et les articles n'ont pas d'URL propre. Le script lira les pages détaillées quand elles existent ; sinon les dates seront à confirmer par l'équipe.
@@ -65,78 +65,76 @@ Côté site, le répertoire devient une rubrique **Annuaire des chargeurs**. Rai
 
 ## 3. Architecture cible
 
+> **Choix du CMS (8 décembre 2026) : Payload CMS** (licence MIT), à la place de Directus. Depuis la version 12, Directus ignore sans clé de licence les règles d'accès dont le projet a besoin (brouillons masqués, contacts et PDF réservés aux membres, éditeurs sans droit de publier). Payload offre tout cela gratuitement, sans seuil de chiffre d'affaires ni renouvellement annuel.
+
 ```
                  Éditeurs                         Visiteurs / Membres
                     │                                     │
                     ▼                                     ▼
-       admin.<domaine>  (Directus)            <domaine>  (Astro)
+       admin.<domaine>  (Payload)             <domaine>  (Astro)
                     │   API REST + fichiers               │
                     ├────────────────────────────────────►│
                     │                                     │
          PostgreSQL + PostGIS                 Pages statiques (public)
-         Stockage fichiers (PDF, images)      Routes serveur (espace membre)
+         Fichiers (PDF, images)               Routes serveur (espace membre)
                     │                                     ▲
-                    └── Flow « publié » ──► webhook ──► reconstruction du site
+                    └── après publication ──► reconstruction du site
 ```
 
-Tout tourne sur le serveur cloud, avec Docker Compose :
+Tout tourne sur le serveur cloud, avec Docker Compose (`infra/docker-compose.yml`) :
 
 | Service | Rôle |
 |---|---|
-| `directus` | CMS headless, interface d'édition, API, authentification des membres |
-| `postgres` (avec PostGIS) | Base de données, y compris les coordonnées géographiques pour les cartes |
-| `astro` | Site public en mode Node (`@astrojs/node`) : pages statiques pré-générées, plus quelques routes serveur pour l'espace membre |
-| `caddy` | Reverse proxy, certificats HTTPS automatiques, en-têtes de sécurité, cache |
-| sauvegardes | Dump quotidien de PostgreSQL et des fichiers, copie hors du serveur |
+| `cms` | Payload CMS (Next.js) : interface d'administration en français, API, comptes de l'équipe et des membres. Les migrations de la base s'appliquent au démarrage. |
+| `db` | PostgreSQL avec PostGIS, jamais exposé à Internet |
+| `site` | Site public Astro avec l'adaptateur Node : pages statiques générées depuis le CMS, plus les routes serveur de l'espace membre |
+| `caddy` | Reverse proxy, certificats HTTPS automatiques, en-têtes de sécurité, cache des fichiers statiques |
+| sauvegardes | Dump quotidien de PostgreSQL et du volume des fichiers, copie hors du serveur (à mettre en place à l'étape 4) |
 
-**Publication :** quand un éditeur publie un contenu, un Flow Directus appelle un webhook qui reconstruit les pages statiques (environ une minute). Le contenu réservé aux membres n'est jamais intégré dans les pages statiques : il est lu à la demande, avec les droits du membre connecté.
+**Publication :** à chaque création ou modification, Payload appelle le service `site` sur son port interne (4322, non exposé). Le site se régénère à côté de la version en ligne puis la remplace d'un coup (une dizaine de secondes à une minute). Les contenus réservés aux membres ne sont jamais intégrés aux pages statiques : ils sont lus à la demande, avec le jeton du membre connecté.
 
-## 4. Modèles de contenu Directus
+## 4. Modèles de contenu (Payload)
 
-Tous les champs texte destinés au public ont une traduction FR/EN (interface « Translations » de Directus). Chaque contenu a un statut : brouillon, en relecture, publié, archivé.
+Les champs destinés au public (titres, résumés, textes) sont traduisibles en anglais grâce à la localisation de Payload (français par défaut, repli sur le français si la traduction manque). Les contenus éditoriaux ont des brouillons et un historique des versions.
 
 | Collection | Champs principaux |
 |---|---|
-| `pages` | titre, slug, page parente, blocs de contenu (texte, image, chiffres clés, appel à l'action, liste de publications), SEO |
-| `actualites` | titre, slug, date, image de couverture, chapô, contenu, catégorie |
-| `publications` | titre, slug, type, date, année de référence, mode de transport, couverture, résumé, fichier PDF, **niveau d'accès** (public / membres) |
-| `types_publication` | Bulletin statistique, Note de conjoncture, Étude, Autre publication |
-| `textes_juridiques` | titre, nature (loi, décret, arrêté, convention), référence, date, PDF, niveau d'accès |
-| `services` | titre, description, icône, ordre |
-| `equipe` | nom, fonction, photo, ordre |
-| `liens_utiles` | nom, URL, catégorie, logo |
-| `entreprises_transport` | raison sociale, mode (maritime, routier, ferroviaire, aérien, fluvial), activité, ville, **position GPS**, contacts |
-| `institutions` | nom, rôle, tutelle, ville, position GPS, site web |
-| `jeux_de_donnees` | titre, description, source, unité, fréquence, niveau d'accès, graphique par défaut |
-| `observations` | jeu de données, période, indicateur, dimensions (produit, port, pays, mode), valeur |
-| `chargeurs`, `filieres` | Voir section 2 bis (répertoire des chargeurs) |
-| `parametres` (singleton) | coordonnées, réseaux sociaux, liens du pied de page, logo |
-
-Les jeux de données pourront être importés depuis Excel ou CSV directement dans l'interface Directus.
+| `publications` | titre, slug, type (bulletin, note de conjoncture, étude, autre), mode de transport, date, année, résumé, fichier PDF, couverture, lien de lecture en ligne |
+| `actualites` | titre, slug, date (exacte ou approximative), photo, chapô, contenu riche, galerie |
+| `pages` | titre, slug, contenu riche |
+| `textes-juridiques` | titre, nature, référence, date, PDF |
+| `chargeurs` | raison sociale, slug, filière, ville, adresse, **e-mail et téléphone (membres seulement)**, site web, position, case « à vérifier » et remarques (équipe seulement) |
+| `filieres` | nom, slug, ordre |
+| `jeux-de-donnees`, `observations` | séries statistiques au format commun (voir 4 bis) |
+| `liens-utiles`, `equipe` | listes simples |
+| `medias` | images publiques, déclinées en vignette et grand format |
+| `documents` | PDF, CSV, Excel, avec un **niveau d'accès** (public ou membres) vérifié par Payload avant tout téléchargement |
+| `membres` | comptes des membres (connexion sur le site public uniquement) |
+| `utilisateurs` | comptes de l'équipe (administration) |
+| `parametres` (global) | coordonnées, réseaux sociaux |
 
 ## 4 bis. Couche de données indépendante de la source
 
 Les statistiques viennent aujourd'hui de la plateforme **4D Vision**, et une plateforme propre à l'ONT doit la remplacer plus tard. Le site ne doit donc dépendre d'aucune des deux.
 
-- Les collections `jeux_de_donnees` et `observations` de Directus sont le format commun. Le site Astro ne lit que ce format.
+- Les collections `jeux-de-donnees` et `observations` sont le format commun. Le site Astro ne lit que ce format.
 - Un **connecteur d'import** par source alimente ces collections : d'abord 4D Vision (API ou exports CSV/Excel, à vérifier), puis la future plateforme. Changer de source revient à remplacer le connecteur, sans toucher au site.
-- Chaque observation garde sa source et sa date d'import, pour la traçabilité.
-- En attendant le connecteur, les éditeurs peuvent importer un fichier CSV ou Excel dans Directus, et le site peut garder un lien vers 4D Vision pour les consultations avancées.
-- La future plateforme pourra elle-même s'appuyer sur ce schéma, voire sur Directus, pour éviter une double saisie.
+- Chaque observation garde sa source, pour la traçabilité.
+- La future plateforme pourra s'appuyer sur ce schéma, voire sur l'API de Payload, pour éviter une double saisie.
 
-## 5. Espace membre
+## 5. Rôles et espace membre
 
-Rôles Directus :
+| Rôle | Où | Droits |
+|---|---|---|
+| Public | site | Contenus publiés ; annuaire sans e-mail ni téléphone ; PDF publics |
+| Membre | site (espace membre) | En plus : coordonnées des chargeurs, documents réservés, données détaillées |
+| Éditeur | administration | Crée et modifie, enregistre des **brouillons** ; ne peut pas publier |
+| Rédaction en chef | administration | Publie, supprime, gère les comptes membres |
+| Administrateur | administration | Tout, y compris les comptes de l'équipe |
 
-| Rôle | Droits |
-|---|---|
-| Public | Lecture des contenus publiés et publics |
-| Membre | En plus : documents réservés, jeux de données détaillés, téléchargements CSV |
-| Éditeur | Création et modification de contenus, sans publier |
-| Administrateur éditorial | Publication, gestion des membres |
-| Administrateur technique | Tout |
+Ces règles sont appliquées par Payload lui-même (API comprise), pas seulement par l'interface. Elles ont été vérifiées : une requête anonyme ne reçoit ni e-mail ni téléphone et ne peut pas filtrer sur ces champs ; un PDF réservé renvoie 403 sans connexion ; un éditeur qui tente de publier reçoit un refus.
 
-Côté site, les pages `/espace-membre/*` sont rendues par le serveur Astro. La connexion se fait par e-mail et mot de passe via l'API d'authentification Directus, avec un cookie de session `HttpOnly`. Les PDF réservés sont servis par Directus avec vérification des droits, jamais par une URL publique.
+Côté site, `/espace-membre/` est rendu par le serveur Astro. La connexion appelle l'API de Payload ; le jeton est gardé dans un cookie `HttpOnly`, `SameSite=Lax`, sécurisé en production, valable 8 heures. Après 5 tentatives échouées, le compte est bloqué 15 minutes. Les coordonnées d'un chargeur (`/espace-membre/chargeurs/<slug>/`) et les documents réservés (`/espace-membre/documents/<id>/`) sont récupérés par le serveur du site avec le jeton du membre : l'adresse réelle des fichiers n'est jamais exposée.
 
 ## 6. Site public (Astro)
 
@@ -212,7 +210,7 @@ Le vert, le jaune et le rouge sont aussi les couleurs du drapeau du Congo. Elles
 
 ## 8. Questions ouvertes
 
-1. **Domaine final :** pas encore réservé (8 décembre 2026). Ce n'est pas bloquant : le développement et la recette se font sur un sous-domaine de test du serveur cloud. Le domaine doit être réservé avant l'étape 4 (mise en ligne). Prévoir aussi `admin.<domaine>` pour Directus.
+1. **Domaine final :** pas encore réservé (8 décembre 2026). Ce n'est pas bloquant : le développement et la recette se font sur un sous-domaine de test du serveur cloud. Le domaine doit être réservé avant l'étape 4 (mise en ligne). Prévoir aussi `admin.<domaine>` pour le CMS.
 2. **Source des statistiques :** réglé (8 décembre 2026). Aujourd'hui la plateforme 4D Vision ; à terme, une plateforme statistique propre à l'ONT. Voir section 4 bis. Sources de contenu éditorial : ccc-cg.com (section 2 bis).
 6. **Contacts du répertoire des chargeurs :** réglé (8 décembre 2026). E-mails et téléphones **réservés aux membres** ; raison sociale, filière et ville restent publiques.
 7. **PDF des bulletins statistiques 2023 à 2025 :** à fournir par le Conseil Congolais des Chargeurs.
@@ -226,5 +224,5 @@ Le vert, le jaune et le rouge sont aussi les couleurs du drapeau du Congo. Elles
 | Étape | Contenu |
 |---|---|
 | 2. Design et prototype | Charte graphique à partir du logo, maquettes des pages clés, prototype Astro |
-| 3. Développement et migration | Docker Compose sur le serveur cloud, schéma Directus, script de migration **ccc-cg.com vers Directus** (répertoire des chargeurs, publications et PDF, actualités et photos), site Astro complet |
+| 3. Développement et migration | Docker Compose sur le serveur cloud, schéma Payload, script de migration **ccc-cg.com vers Payload** (répertoire des chargeurs, publications et PDF, actualités et photos), site Astro complet |
 | 4. Mise en ligne | Redirections 301, tests de performance et de sécurité, guide des éditeurs, bascule du domaine |

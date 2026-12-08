@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { equipe, lectureLibre, redaction } from '../outils'
+import { reconstruireSite, equipe, lectureLibre, redaction } from '../outils'
 
 // Images publiques (photos d'actualités, couvertures, portraits)
 export const Medias: CollectionConfig = {
@@ -7,6 +7,7 @@ export const Medias: CollectionConfig = {
   labels: { singular: 'Image', plural: 'Images' },
   admin: { group: 'Fichiers' },
   access: { read: lectureLibre, create: equipe, update: equipe, delete: redaction },
+  hooks: { afterChange: [reconstruireSite] },
   upload: {
     staticDir: process.env.UPLOADS_DIR ? `${process.env.UPLOADS_DIR}/medias` : 'media',
     mimeTypes: ['image/*'],

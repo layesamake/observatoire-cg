@@ -4,15 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist/client",
+    "start": "node scripts/serveur.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/node": "^11.1.15",
     "astro": "^7.4.14",
     "leaflet": "^1.9.4"
   },
   "devDependencies": {
-    "pagefind": "^1.6.0",
-    "@fontsource/josefin-sans": "^5.3.1"
+    "@fontsource/josefin-sans": "^5.3.1",
+    "pagefind": "^1.6.0"
   }
 }

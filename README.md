@@ -1,20 +1,39 @@
 # Observatoire National des Transports du Congo — refonte du site
 
-Nouvelle version du site de l'ONT : front-end **Astro**, CMS headless **Directus**.
+Nouvelle version du site de l'ONT : front-end **Astro**, CMS headless **Payload** (licence MIT).
 
 - [Architecture et plan](docs/ARCHITECTURE.md)
 - [Charte graphique](docs/CHARTE.md)
 
-## Prototype (étape 2)
+## Démarrer en local
 
 ```bash
-cd site
+# 1. Base de données
+docker compose -f infra/docker-compose.dev.yml up -d
+
+# 2. CMS (administration sur http://localhost:3000/admin)
+cd cms
+cp .env.example .env          # puis renseigner PAYLOAD_SECRET
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # site statique dans site/dist, avec l'index de recherche
+npm run dev
+# Premier lancement : créer le compte administrateur sur http://localhost:3000/admin
+
+# 3. Contenus repris de ccc-cg.com
+npm run extraire              # télécharge ccc-cg.com dans cms/migration/donnees/
+npm run charger               # charge les données dans Payload (relançable sans doublon)
+
+# 4. Site public (http://localhost:4321)
+cd ../site
+npm install
+CMS_URL=http://localhost:3000 npm run build
+CMS_URL=http://localhost:3000 node dist/server/entry.mjs
 ```
 
-Les contenus viennent de fichiers JSON d'exemple (`site/src/data`). Les statistiques sont fictives. À l'étape 3, ces données seront lues depuis Directus.
+Sans `CMS_URL`, le site se génère à partir des fichiers de `site/src/data/` (champs publics seulement) : pratique pour travailler sur le design sans CMS. L'espace membre a besoin du CMS.
+
+## Mise en production
+
+Sur le serveur cloud : copier `infra/.env.example` en `infra/.env`, renseigner les domaines et les secrets, puis `docker compose up -d --build` dans `infra/`. Caddy obtient les certificats HTTPS automatiquement. Lancer ensuite l'import une fois (`npm run extraire && npm run charger` dans `cms/`, avec `DATABASE_URL` pointant vers la base).
 
 ## Migration depuis ccc-cg.com (étape 3)
 

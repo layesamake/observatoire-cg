@@ -32,7 +32,7 @@ const membres = p.acces === 'membres';
         {membres ? (
           <>
             <p>Ce document est réservé aux membres de l'Observatoire.</p>
-            <a class="btn" href="/espace-membre/">Se connecter pour le télécharger</a>
+            <a class="btn" href={p.idDocument ? `/espace-membre/documents/${p.idDocument}/` : "/espace-membre/"} rel="nofollow">Télécharger (membres)</a>
           </>
         ) : p.pdf ? (
           <a class="btn" href={p.pdf} rel="noopener">Télécharger le PDF</a>
