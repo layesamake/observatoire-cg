@@ -14,7 +14,7 @@ const liste = await actualites();
       <div class="grille">
         {liste.map((a, i) => (
           <article class="carte actu">
-            {a.image && <Image src={a.image} alt="" width={640} height={360} widths={[320, 480, 640]} sizes="(min-width: 60rem) 33vw, 100vw" class="vignette" loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} quality={60} />}
+            {a.image && <Image src={a.image} alt="" width={640} height={360} widths={[320, 480]} sizes="(min-width: 60rem) 33vw, 100vw" class="vignette" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} quality={60} />}
             {a.date && <time class="meta" datetime={a.date}>{dateFr(a.date, a.date_estimee)}</time>}
             <h3><a href={`/actualites/${a.slug}/`}>{a.titre}</a></h3>
             <p>{a.chapo}</p>

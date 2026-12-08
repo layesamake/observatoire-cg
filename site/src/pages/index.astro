@@ -73,7 +73,7 @@ const acces = [
       <div class="grille">
         {actualites.map((a) => (
           <article class="carte actu">
-            {a.image && <Image src={a.image} alt="" width={640} height={360} widths={[360, 640]} sizes="(min-width: 60rem) 33vw, 100vw" class="vignette" />}
+            {a.image && <Image src={a.image} alt="" width={480} height={270} widths={[320, 480]} sizes="(min-width: 60rem) 33vw, 100vw" class="vignette" loading="lazy" />}
             {a.date && <time class="meta" datetime={a.date}>{dateFr(a.date, a.date_estimee)}</time>}
             <h3><a href={`/actualites/${a.slug}/`}>{a.titre}</a></h3>
             <p>{a.chapo}</p>
