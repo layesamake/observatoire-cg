@@ -13,53 +13,78 @@ interface Props {
 const { page, filieres, active, total } = Astro.props;
 const noms = new Map(filieres.map((f) => [f.slug, f.nom]));
 const titreFiliere = active ? noms.get(active) : null;
+const filieresUtiles = filieres.filter((f) => f.nombre > 0);
+const nombreFilieres = filieresUtiles.length;
+const maxFiliere = Math.max(1, ...filieresUtiles.map((f) => f.nombre));
+// Une teinte par filière (6 teintes de la charte, répétées), pour repérer d'un coup d'œil le secteur
+const rang = new Map(filieresUtiles.map((f, i) => [f.slug, i]));
+const teinte = (slug: string | null) => (slug && rang.has(slug) ? rang.get(slug)! % 6 : 0);
+const initiale = (nom: string) => (nom.match(/[A-Za-zÀ-ÿ0-9]/)?.[0] ?? '·').toUpperCase();
 ---
-<section class="section">
+<header class="bandeau">
   <div class="conteneur">
     <p class="fil"><a href="/">Accueil</a> / {titreFiliere ? <><a href="/annuaire/">Annuaire des chargeurs</a> / {titreFiliere}</> : 'Annuaire des chargeurs'}</p>
+    <div class="bandeau-grille">
+    <div>
+    <span class="surtitre">Annuaire</span>
     <h1>{titreFiliere ? `Chargeurs : ${titreFiliere}` : 'Annuaire des chargeurs'}</h1>
     <p class="intro">
-      {total.toLocaleString('fr-FR')} entreprises importatrices et exportatrices enregistrées auprès du Conseil Congolais des Chargeurs.
-      Les coordonnées (e-mail, téléphone) sont accessibles aux <a href="/espace-membre/">membres</a>.
+      Les entreprises importatrices et exportatrices enregistrées auprès du Conseil Congolais des Chargeurs.
+      Les coordonnées sont réservées aux <a href="/espace-membre/">membres</a>.
     </p>
 
     <div class="recherche" id="recherche-annuaire" data-filtre="Annuaire">
       <label for="champ-annuaire" class="visuellement-cache">Rechercher une entreprise</label>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4"/></svg>
       <input id="champ-annuaire" type="search" placeholder="Rechercher une entreprise…" autocomplete="off" />
       <div id="resultats-annuaire" aria-live="polite"></div>
     </div>
+    </div>
+    <dl class="chiffres-annuaire">
+      <div><dt>entreprises</dt><dd>{total.toLocaleString('fr-FR')}</dd></div>
+      <div><dt>filières</dt><dd>{nombreFilieres}</dd></div>
+    </dl>
+    </div>
+  </div>
+</header>
 
-    <div class="mise-en-page">
-      <nav class="filieres" aria-label="Filières">
-        <details open>
-          <summary>Filières</summary>
-          <ul>
-            <li><a href="/annuaire/" aria-current={!active ? 'page' : undefined}>Toutes <span>{total}</span></a></li>
-            {filieres.filter((f) => f.nombre > 0).map((f) => (
-              <li><a href={`/annuaire/filiere/${f.slug}/`} aria-current={active === f.slug ? 'page' : undefined}>{f.nom} <span>{f.nombre}</span></a></li>
-            ))}
-          </ul>
-        </details>
-      </nav>
+<section class="section liste-section">
+  <div class="conteneur mise-en-page">
+    <nav class="filieres" aria-label="Filières">
+      <p class="titre-filieres">Filières</p>
+      <ul>
+        <li><a href="/annuaire/" aria-current={!active ? 'page' : undefined}><span class="nom">Toutes</span><span class="nb">{total}</span></a></li>
+        {filieres.filter((f) => f.nombre > 0).map((f) => (
+          <li><a href={`/annuaire/filiere/${f.slug}/`} aria-current={active === f.slug ? 'page' : undefined} style={`--part:${Math.max(4, Math.round((f.nombre / maxFiliere) * 100))}%`}><span class="nom">{f.nom}</span><span class="nb">{f.nombre}</span><i aria-hidden="true"></i></a></li>
+        ))}
+      </ul>
+    </nav>
 
-      <div>
-        <p class="compte">{page.start + 1} à {page.end + 1} sur {page.total.toLocaleString('fr-FR')}</p>
-        <ul class="liste">
-          {page.data.map((c) => (
-            <li>
-              <a href={`/annuaire/entreprise/${c.slug}/`}><strong>{c.raison_sociale}</strong></a>
-              <span>{[c.ville, c.filiere && noms.get(c.filiere)].filter(Boolean).join(' · ')}</span>
-            </li>
-          ))}
-        </ul>
-        {page.lastPage > 1 && (
-          <nav class="pagination" aria-label="Pages">
-            {page.url.prev ? <a href={page.url.prev} rel="prev">← Précédent</a> : <span></span>}
-            <span>Page {page.currentPage} sur {page.lastPage}</span>
-            {page.url.next ? <a href={page.url.next} rel="next">Suivant →</a> : <span></span>}
-          </nav>
-        )}
-      </div>
+    <div>
+      <p class="compte">{(page.start + 1).toLocaleString('fr-FR')} à {(page.end + 1).toLocaleString('fr-FR')} sur {page.total.toLocaleString('fr-FR')}</p>
+      <ul class="liste">
+        {page.data.map((c) => (
+          <li style={`--teinte:var(--t${teinte(c.filiere)})`}>
+            <a href={`/annuaire/entreprise/${c.slug}/`}>
+              <span class="monogramme" aria-hidden="true">{initiale(c.raison_sociale)}</span>
+              <span class="corps">
+                <strong>{c.raison_sociale}</strong>
+                <span class="etiquettes">
+                  {c.filiere && <span class="etiquette">{noms.get(c.filiere)}</span>}
+                  {c.ville && <span class="ville">{c.ville}</span>}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {page.lastPage > 1 && (
+        <nav class="pagination" aria-label="Pages">
+          {page.url.prev ? <a href={page.url.prev} rel="prev">← Précédent</a> : <span></span>}
+          <span>Page {page.currentPage} sur {page.lastPage}</span>
+          {page.url.next ? <a href={page.url.next} rel="next">Suivant →</a> : <span></span>}
+        </nav>
+      )}
     </div>
   </div>
 </section>
@@ -98,28 +123,74 @@ const titreFiliere = active ? noms.get(active) : null;
 </script>
 
 <style>
-  .intro { max-width: 46rem; color: var(--gris); }
-  .recherche { margin: 1.5rem 0; max-width: 36rem; position: relative; }
-  .recherche input { width: 100%; min-height: 48px; padding: .7rem 1rem; font: inherit; border: 1px solid #b9c0cf; border-radius: 999px; background: var(--blanc); }
+  .bandeau { background: radial-gradient(circle at 90% 0%, #3d4a68 0, transparent 50%), var(--bleu-nuit); color: #dfe4ee; padding-block: 1.5rem clamp(2rem, 5vw, 3rem); }
+  .bandeau .fil, .bandeau .fil a { color: #aab3c7; }
+  .bandeau h1 { color: var(--blanc); margin-bottom: .4em; max-width: 18ch; }
+  .bandeau-grille h1 { font-size: var(--title-size-2); }
+  .bandeau a { color: var(--blanc); }
+  .intro { max-width: 40rem; margin: 0 0 1rem; font-size: var(--body-l); }
+  .bandeau .surtitre { color: var(--jaune); }
+  .bandeau-grille { display: grid; gap: 1.5rem; }
+  .chiffres-annuaire { display: flex; gap: 2rem; margin: 0; }
+  .chiffres-annuaire div { display: grid; gap: .1rem; }
+  .chiffres-annuaire dt { order: 2; font-size: var(--body-s); letter-spacing: .06em; text-transform: uppercase; color: #c9cfdc; }
+  .chiffres-annuaire dd { margin: 0; font: 700 var(--title-size-3)/1 var(--police-titre); color: var(--jaune); font-variant-numeric: tabular-nums; }
+  @media (min-width: 60rem) {
+    .bandeau-grille { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3rem; }
+    .chiffres-annuaire { flex-direction: column; gap: 1.5rem; padding: 1.5rem 2rem; border: 1px solid rgb(255 255 255 / .15); border-radius: var(--r); background: rgb(255 255 255 / .06); border-top: 4px solid var(--jaune); }
+    .chiffres-annuaire dd { font-size: var(--title-size-2); }
+  }
+  .recherche { position: relative; max-width: 38rem; }
+  .recherche > svg { position: absolute; left: 1.1rem; top: 1.65rem; transform: translateY(-50%); color: var(--bleu); pointer-events: none; }
+  .recherche input { width: 100%; min-height: 54px; padding: .8rem 1.25rem .8rem 3.1rem; font: inherit; font-size: 1.05rem; border: 2px solid transparent; border-radius: 999px; background: var(--blanc); color: var(--encre); box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+  .recherche input:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+  #resultats-annuaire { position: absolute; inset: 100% 0 auto 0; z-index: 5; }
   #resultats-annuaire :global(ul) { list-style: none; margin: .5rem 0 0; padding: .25rem; background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); box-shadow: var(--ombre); }
-  #resultats-annuaire :global(a) { display: block; padding: .6rem .75rem; border-radius: 6px; text-decoration: none; }
-  #resultats-annuaire :global(a:hover) { background: var(--fond); }
-  .mise-en-page { display: grid; gap: 1.5rem; }
-  @media (min-width: 60rem) { .mise-en-page { grid-template-columns: 18rem minmax(0, 1fr); align-items: start; } }
-  .filieres details { background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); padding: .5rem; }
-  .filieres summary { font: 700 .95rem var(--police-titre); padding: .5rem; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
-  .filieres ul { list-style: none; margin: 0; padding: 0; }
-  .filieres a { display: flex; justify-content: space-between; gap: .5rem; padding: .55rem .6rem; border-radius: 8px; text-decoration: none; font-size: .9rem; color: var(--encre); }
-  .filieres a span { color: var(--gris); font-variant-numeric: tabular-nums; }
-  .filieres a[aria-current='page'] { background: var(--bleu-fonce); color: var(--blanc); }
-  .filieres a[aria-current='page'] span { color: #c9cfdc; }
-  .compte { font-size: .85rem; color: var(--gris); margin: 0 0 .5rem; }
-  .liste { list-style: none; margin: 0; padding: 0; background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); }
-  .liste li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--bordure); }
-  .liste li:last-child { border-bottom: 0; }
-  .liste a { text-decoration: none; color: var(--bleu-nuit); }
-  .liste a:hover { color: var(--rouge); }
-  .liste span { font-size: .85rem; color: var(--gris); }
-  .pagination { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; font-size: .9rem; }
-  .pagination a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--bordure); border-radius: 999px; background: var(--blanc); text-decoration: none; font-weight: 600; }
+  #resultats-annuaire :global(p) { margin: .5rem 0 0; padding: .75rem 1rem; background: var(--blanc); border-radius: var(--r); color: var(--encre); }
+  #resultats-annuaire :global(a) { display: block; padding: .65rem .75rem; border-radius: 6px; text-decoration: none; color: var(--bleu-nuit); }
+  #resultats-annuaire :global(a:hover) { background: var(--fond); color: var(--rouge); }
+
+  .liste-section { padding-top: 1.5rem; }
+  .mise-en-page { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 60rem) { .mise-en-page { grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; align-items: start; } }
+
+  /* Filières : pastilles défilantes sur mobile, colonne avec barres de proportion sur grand écran */
+  .titre-filieres { margin: 0 0 .5rem; font: 700 var(--sub-title) var(--police-titre); text-transform: uppercase; letter-spacing: .12em; color: var(--gris); }
+  .filieres ul { list-style: none; margin: 0 -1rem; padding: .15rem 1rem .5rem; display: flex; gap: .5rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+  .filieres li { flex: none; scroll-snap-align: start; }
+  .filieres a { display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--bordure); border-radius: 999px; background: var(--blanc); text-decoration: none; font-size: var(--body-s); font-weight: 600; color: var(--encre); white-space: nowrap; }
+  .filieres a .nb { color: var(--gris); font-variant-numeric: tabular-nums; font-weight: 400; }
+  .filieres a i { display: none; }
+  .filieres a[aria-current='page'] { background: var(--bleu-fonce); border-color: var(--bleu-fonce); color: var(--blanc); }
+  .filieres a[aria-current='page'] .nb { color: #c9cfdc; }
+  @media (min-width: 60rem) {
+    .filieres { position: sticky; top: 1rem; }
+    .filieres ul { display: grid; gap: .15rem; margin: 0; padding: 0; overflow: visible; }
+    .filieres a { display: grid; grid-template-columns: 1fr auto; row-gap: .3rem; min-height: 0; padding: .6rem .75rem; border: 0; border-radius: 10px; background: transparent; white-space: normal; font-weight: 400; }
+    .filieres a:hover { background: var(--blanc); }
+    .filieres a i { display: block; grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--bleu-clair); position: relative; }
+    .filieres a i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--part, 0); border-radius: 2px; background: var(--bleu); }
+    .filieres a[aria-current='page'] i { background: rgb(255 255 255 / .25); }
+    .filieres a[aria-current='page'] i::after { background: var(--jaune); }
+  }
+
+  .compte { font-size: var(--body-s); color: var(--gris); margin: 0 0 .6rem; }
+  .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); --t0: var(--bleu); --t1: var(--vert-texte); --t2: var(--rouge); --t3: #8a6d00; --t4: var(--mode-fluvial); --t5: var(--bleu-fonce); }
+  @media (min-width: 48rem) { .liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .liste li { position: relative; }
+  .liste a { display: flex; align-items: center; gap: .85rem; min-height: 64px; padding: .7rem .9rem; background: var(--blanc); border: 1px solid var(--bordure); border-left: 4px solid var(--teinte); border-radius: var(--r); text-decoration: none; color: var(--bleu-nuit); transition: border-color .15s, box-shadow .15s; }
+  .liste a:hover { border-color: var(--teinte); box-shadow: var(--ombre); }
+  .liste a:hover strong { color: var(--teinte); }
+  .monogramme { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; background: var(--teinte); color: var(--blanc); font: 700 1.2rem var(--police-titre); }
+  .corps { display: grid; gap: .25rem; min-width: 0; }
+  .corps strong { font: 700 .95rem/1.25 var(--police-titre); overflow-wrap: anywhere; }
+  .etiquettes { display: flex; flex-wrap: wrap; gap: .25rem .5rem; font-size: .8rem; color: var(--gris); }
+  .etiquette { color: var(--teinte); font-weight: 600; }
+  .ville::before { content: '· '; }
+  .etiquette + .ville::before { content: '· '; }
+  .ville:first-child::before { content: none; }
+
+  .pagination { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.25rem; font-size: var(--body-s); }
+  .pagination a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--bordure); border-radius: 999px; background: var(--blanc); text-decoration: none; font-weight: 600; }
+  .pagination a:hover { border-color: var(--bleu); }
 </style>

@@ -21,6 +21,7 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
-      - run: npm run build
+      # Le build télécharge les images de ccc-cg.com : on réessaie en cas de coupure réseau passagère
+      - run: npm run build || npm run build || npm run build
       - name: Lighthouse (budget mobile)
         run: npx --yes @lhci/cli@0.16.x autorun
