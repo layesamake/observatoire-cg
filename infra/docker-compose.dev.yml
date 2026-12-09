@@ -1,0 +1,23 @@
+# Développement local : base PostgreSQL (avec PostGIS) sur localhost:5432
+# Usage : docker compose -f infra/docker-compose.dev.yml up -d
+# puis, dans cms/ : cp .env.example .env && npm run dev   (admin sur http://localhost:3000/admin)
+name: ont-dev
+
+services:
+  db:
+    image: postgis/postgis:16-3.5-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: payload
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: payload
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payload -d payload"]
+      interval: 3s
+      retries: 30
+
+volumes:
+  db-data:

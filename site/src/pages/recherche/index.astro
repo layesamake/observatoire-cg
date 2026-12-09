@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base titre="Rechercher">
+  <section class="section">
+    <div class="conteneur" style="max-width: 46rem">
+      <h1>Rechercher</h1>
+      <div id="recherche"></div>
+      <noscript>La recherche nécessite JavaScript.</noscript>
+    </div>
+  </section>
+</Base>
+<!-- Pagefind : index statique généré au build, chargé uniquement sur cette page -->
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    new PagefindUI({ element: '#recherche', showSubResults: true, translations: { placeholder: 'Publications, données, actualités…' } });
+  });
+</script>
+<style is:global>
+  :root { --pagefind-ui-primary: #2e3850; --pagefind-ui-border-radius: 10px; --pagefind-ui-font: system-ui, sans-serif; }
+</style>

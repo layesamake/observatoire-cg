@@ -1,0 +1,38 @@
+---
+// Fiche d'un chargeur avec ses coordonnées : rendue à la demande, pour les membres connectés.
+export const prerender = false;
+import Base from '../../../layouts/Base.astro';
+import { cms, jeton, membreConnecte } from '../../../lib/membre';
+
+Astro.response.headers.set('cache-control', 'private, no-store');
+const { slug } = Astro.params;
+const membre = await membreConnecte(Astro.cookies);
+if (!membre) return Astro.redirect(`/espace-membre/?retour=${encodeURIComponent(Astro.url.pathname)}`, 303);
+
+const r = await cms(`/api/chargeurs?where[slug][equals]=${encodeURIComponent(slug ?? '')}&depth=1&limit=1&locale=fr`, jeton(Astro.cookies));
+const c = r.ok ? (await r.json()).docs?.[0] : null;
+if (!c) return new Response(null, { status: 404 });
+---
+<Base titre={`${c.raison_sociale} : coordonnées`}>
+  <section class="section">
+    <div class="conteneur" style="max-width: 46rem">
+      <p class="fil"><a href="/annuaire/">Annuaire des chargeurs</a> / <a href={`/annuaire/entreprise/${c.slug}/`}>{c.raison_sociale}</a> / Coordonnées</p>
+      <h1>{c.raison_sociale}</h1>
+      <dl class="coord">
+        {c.filiere?.nom && <div><dt>Filière</dt><dd>{c.filiere.nom}</dd></div>}
+        {c.ville && <div><dt>Ville</dt><dd>{c.ville}</dd></div>}
+        {c.adresse && <div><dt>Adresse</dt><dd>{c.adresse}</dd></div>}
+        <div><dt>E-mail</dt><dd>{c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : 'Non renseigné'}</dd></div>
+        <div><dt>Téléphone</dt><dd>{c.telephone ? <a href={`tel:${c.telephone.replace(/\s/g, '')}`}>{c.telephone}</a> : 'Non renseigné'}</dd></div>
+        {c.site_web && <div><dt>Site web</dt><dd><a href={c.site_web} rel="noopener nofollow">{c.site_web}</a></dd></div>}
+      </dl>
+      <p class="meta">Informations réservées aux membres. Merci de ne pas les diffuser.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .coord { display: grid; gap: 1px; background: var(--bordure); border: 1px solid var(--bordure); border-radius: var(--r); overflow: hidden; margin: 1.5rem 0; }
+  .coord div { background: var(--blanc); padding: .8rem 1rem; display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; }
+  dt { font-size: .85rem; color: var(--gris); }
+  dd { margin: 0; font-weight: 600; word-break: break-word; }
+</style>

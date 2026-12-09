@@ -1,0 +1,82 @@
+[
+  {
+    "nom": "Artisanat",
+    "slug": "artisanat",
+    "ordre": 1
+  },
+  {
+    "nom": "Automobile, pièces détachées et pneumatiques",
+    "slug": "automobile-pieces-detachees-et-pneumatiques",
+    "ordre": 2
+  },
+  {
+    "nom": "Bois",
+    "slug": "bois",
+    "ordre": 3
+  },
+  {
+    "nom": "Commerce général",
+    "slug": "commerce-general",
+    "ordre": 4
+  },
+  {
+    "nom": "Habillement et textile",
+    "slug": "habillement-et-textile",
+    "ordre": 5
+  },
+  {
+    "nom": "Industrie",
+    "slug": "industrie",
+    "ordre": 6
+  },
+  {
+    "nom": "Matériel électronique et informatique",
+    "slug": "materiel-electronique-et-informatique",
+    "ordre": 7
+  },
+  {
+    "nom": "Métaux ferreux et non ferreux",
+    "slug": "metaux-ferreux-et-non-ferreux",
+    "ordre": 8
+  },
+  {
+    "nom": "Mobilier et matériels de construction",
+    "slug": "mobilier-et-materiels-de-construction",
+    "ordre": 9
+  },
+  {
+    "nom": "Papeterie et fournitures de bureau",
+    "slug": "papeterie-et-fournitures-de-bureau",
+    "ordre": 10
+  },
+  {
+    "nom": "Produits agricoles",
+    "slug": "produits-agricoles",
+    "ordre": 11
+  },
+  {
+    "nom": "Produits alimentaires",
+    "slug": "produits-alimentaires",
+    "ordre": 12
+  },
+  {
+    "nom": "Produits et matériaux pétroliers",
+    "slug": "produits-et-materiaux-petroliers",
+    "ordre": 13
+  },
+  {
+    "nom": "Produits miniers",
+    "slug": "produits-miniers",
+    "ordre": 14
+  },
+  {
+    "nom": "Produits pharmaceutiques",
+    "slug": "produits-pharmaceutiques",
+    "ordre": 15
+  },
+  {
+    "nom": "Transit et autres",
+    "slug": "transit-et-autres",
+    "ordre": 16
+  }
+]

@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import CartePublication from '../../components/CartePublication.astro';
+import { typesPublication } from '../../i18n';
+import { publications } from '../../lib/contenu';
+const liste = await publications();
+---
+<Base titre="Publications" description="Bulletins statistiques, notes de conjoncture et études de l'Observatoire National des Transports du Congo.">
+  <section class="section">
+    <div class="conteneur">
+      <p class="fil"><a href="/">Accueil</a> / Publications</p>
+      <h1>Publications</h1>
+      <p class="intro">Bulletins statistiques, notes de conjoncture, études et documents de référence. Certains documents détaillés sont réservés aux membres.</p>
+
+      <!-- Filtres sans JavaScript : boutons radio et sélecteur CSS :has() -->
+      <fieldset class="filtres">
+        <legend class="visuellement-cache">Filtrer par type</legend>
+        <label><input type="radio" name="type" value="tous" checked /> Tout</label>
+        {Object.entries(typesPublication).map(([k, v]) => (
+          <label id={k}><input type="radio" name="type" value={k} /> {v}</label>
+        ))}
+      </fieldset>
+
+      <h2 class="visuellement-cache">Liste des publications</h2>
+      <div class="grille liste">{liste.map((p) => <CartePublication p={p} />)}</div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .filtres { border: 0; padding: 0; margin: 1.5rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .filtres label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--bordure); background: var(--blanc); font-weight: 600; font-size: .9rem; cursor: pointer; }
+  .filtres input { position: absolute; opacity: 0; pointer-events: none; }
+  .filtres label:has(input:checked) { background: var(--bleu-fonce); border-color: var(--bleu-fonce); color: var(--blanc); }
+  .filtres label:has(input:focus-visible) { outline: 3px solid var(--jaune); outline-offset: 2px; }
+  body:has(.filtres input[value='bulletins-statistiques']:checked) .liste .pub:not([data-type='bulletins-statistiques']),
+  body:has(.filtres input[value='notes-de-conjoncture']:checked) .liste .pub:not([data-type='notes-de-conjoncture']),
+  body:has(.filtres input[value='etudes']:checked) .liste .pub:not([data-type='etudes']),
+  body:has(.filtres input[value='autres-publications']:checked) .liste .pub:not([data-type='autres-publications']) { display: none; }
+  .intro { max-width: 46rem; color: var(--gris); }
+</style>

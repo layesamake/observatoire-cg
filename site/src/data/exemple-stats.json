@@ -1,0 +1,20 @@
+{
+  "_avertissement": "DONNÉES FICTIVES pour le prototype. Elles seront remplacées par l'import depuis 4D Vision.",
+  "titre": "Trafic de marchandises au port de Pointe-Noire",
+  "unite": "millions de tonnes",
+  "series": [
+    { "annee": 2019, "import": 4.1, "export": 7.8 },
+    { "annee": 2020, "import": 3.6, "export": 7.1 },
+    { "annee": 2021, "import": 3.9, "export": 7.5 },
+    { "annee": 2022, "import": 4.4, "export": 8.0 },
+    { "annee": 2023, "import": 4.7, "export": 8.3 }
+  ],
+  "acteurs": [
+    { "nom": "Port autonome de Pointe-Noire", "mode": "maritime", "ville": "Pointe-Noire", "lat": -4.788, "lng": 11.837 },
+    { "nom": "Port autonome de Brazzaville", "mode": "fluvial", "ville": "Brazzaville", "lat": -4.272, "lng": 15.290 },
+    { "nom": "Gare de Pointe-Noire (CFCO)", "mode": "ferroviaire", "ville": "Pointe-Noire", "lat": -4.786, "lng": 11.861 },
+    { "nom": "Aéroport international Maya-Maya", "mode": "aerien", "ville": "Brazzaville", "lat": -4.252, "lng": 15.253 },
+    { "nom": "Aéroport Agostinho-Neto", "mode": "aerien", "ville": "Pointe-Noire", "lat": -4.816, "lng": 11.886 },
+    { "nom": "Gare routière de Dolisie", "mode": "routier", "ville": "Dolisie", "lat": -4.199, "lng": 12.666 }
+  ]
+}

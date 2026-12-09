@@ -1,0 +1,145 @@
+# Observatoire National des Transports : déploiement sur le VPS Boston (Hostinger, Docker Manager).
+#
+# Le VPS a déjà un proxy Caddy qui occupe les ports 80/443 (projet diaba-dev). Ce projet ne publie
+# donc aucun port : le site et le CMS rejoignent le réseau de ce proxy sous les noms ont-site et
+# ont-cms, et le proxy les sert sur les domaines (bloc à ajouter : infra/vps/Caddyfile.extrait).
+#
+# Images publiées par .github/workflows/images.yml, référencées par SHA de commit (ONT_VERSION).
+# Variables : voir infra/vps/env.example.
+
+name: observatoire
+
+x-journal: &journal
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+services:
+  db:
+    image: postgis/postgis:16-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: payload
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [interne]
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payload -d payload"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *journal
+
+  cms:
+    image: ghcr.io/layesamake/observatoire-cms:${ONT_VERSION:?ONT_VERSION manquant}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment: &env-cms
+      NODE_ENV: production
+      DATABASE_URL: postgres://payload:${DB_PASSWORD}@db:5432/payload
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET manquant}
+      PAYLOAD_PUBLIC_URL: https://${DOMAINE_ADMIN:?DOMAINE_ADMIN manquant}
+      SITE_URL: https://${DOMAINE_SITE:?DOMAINE_SITE manquant}
+      SITE_REBUILD_URL: http://site:4322/__rebuild
+      REBUILD_TOKEN: ${REBUILD_TOKEN:?REBUILD_TOKEN manquant}
+      SYNCHRO_ACTUALITES: ${SYNCHRO_ACTUALITES:-1}
+      SYNCHRO_STATUT: ${SYNCHRO_STATUT:-published}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      UPLOADS_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    networks:
+      interne: {}
+      sortie: {}
+      proxy:
+        aliases: [ont-cms]
+    security_opt: ["no-new-privileges:true"]
+    logging: *journal
+
+  site:
+    image: ghcr.io/layesamake/observatoire-site:${ONT_VERSION}
+    restart: unless-stopped
+    depends_on: [cms]
+    environment:
+      CMS_URL: http://cms:3000
+      CMS_PUBLIC_URL: https://${DOMAINE_ADMIN}
+      REBUILD_TOKEN: ${REBUILD_TOKEN}
+      SITE_URL: https://${DOMAINE_SITE}
+      HOST: 0.0.0.0
+      PORT: "4321"
+    networks:
+      interne: {}
+      proxy:
+        aliases: [ont-site]
+    security_opt: ["no-new-privileges:true"]
+    logging: *journal
+
+  # Import initial des contenus de ccc-cg.com. Il ne tourne qu'une fois : un fichier témoin dans
+  # le volume des fichiers l'empêche de repasser (et d'écraser les corrections de l'équipe)
+  # lors des mises à jour. Pour le relancer, supprimer /data/uploads/.import-initial-fait.
+  outils:
+    image: ghcr.io/layesamake/observatoire-outils:${ONT_VERSION}
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - >-
+        if [ -f /data/uploads/.import-initial-fait ]; then echo "Import initial deja fait"; exit 0; fi;
+        sleep 60 && npm run extraire && npm run charger && touch /data/uploads/.import-initial-fait
+    depends_on:
+      db: { condition: service_healthy }
+      cms: { condition: service_started }
+    environment: *env-cms
+    volumes:
+      - uploads:/data/uploads
+    networks: [interne, sortie]
+    logging: *journal
+
+  # Sauvegarde quotidienne de la base, une copie par jour de la semaine (7 jours glissants)
+  sauvegarde:
+    image: postgis/postgis:16-3.5-alpine
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGHOST: db
+      PGUSER: payload
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: payload
+    entrypoint: ["sh", "/sauvegarde.sh"]
+    configs:
+      - source: sauvegarde
+        target: /sauvegarde.sh
+    volumes:
+      - sauvegardes:/sauvegardes
+    networks: [interne]
+    logging: *journal
+
+configs:
+  sauvegarde:
+    content: |
+      while true; do
+        jour=$$(date +%u)
+        pg_dump -Fc -f /sauvegardes/payload-jour$$jour.dump && echo "sauvegarde du jour $$jour terminee"
+        sleep 86400
+      done
+
+networks:
+  interne:
+    internal: true
+  sortie: {}
+  proxy:
+    external: true
+    name: ${RESEAU_PROXY:-diaba-dev_edge}
+
+volumes:
+  db-data:
+  uploads:
+  sauvegardes:

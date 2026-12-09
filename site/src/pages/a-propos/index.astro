@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+const missions = [
+  ['Collecter', 'Rassembler les données des transports et du commerce extérieur auprès des administrations et des opérateurs.'],
+  ['Analyser', 'Produire des indicateurs, des bulletins statistiques, des notes de conjoncture et des études.'],
+  ['Diffuser', 'Mettre ces informations à la disposition des pouvoirs publics, des opérateurs et du public.'],
+  ['Conseiller', "Éclairer les décisions de politique des transports et de facilitation des échanges."],
+];
+---
+<Base titre="À propos">
+  <section class="section">
+    <div class="conteneur" style="max-width: 52rem">
+      <p class="fil"><a href="/">Accueil</a> / À propos</p>
+      <h1>À propos de l'Observatoire</h1>
+      <p>L'Observatoire National des Transports (ONT), rattaché au Conseil Congolais des Chargeurs, est l'outil de veille et d'aide à la décision du secteur des transports en République du Congo.</p>
+      <p class="avertissement">Texte provisoire : les contenus des pages Présentation, Organisation, Missions et Fonctionnement seront repris du site actuel lors de la migration.</p>
+      <h2 id="missions">Missions</h2>
+      <ol class="missions">{missions.map(([t, d]) => <li><strong>{t}</strong><span>{d}</span></li>)}</ol>
+      <h2 id="organisation">Organisation et fonctionnement</h2>
+      <p>Organigramme, instances et équipe (à migrer).</p>
+      <h2 id="textes">Textes juridiques</h2>
+      <p>Lois, décrets, arrêtés et conventions, avec recherche par nature et par date (à migrer).</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .missions { list-style: none; counter-reset: m; padding: 0; display: grid; gap: .75rem; }
+  .missions li { counter-increment: m; display: grid; grid-template-columns: auto 1fr; gap: .1rem 1rem; background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); padding: 1rem; }
+  .missions li::before { content: counter(m); grid-row: span 2; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--bleu-fonce); color: var(--blanc); font: 700 1rem var(--police-titre); }
+  .missions span { color: var(--gris); }
+</style>

@@ -1,0 +1,21 @@
+{
+  "name": "observatoire-ont-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist/client",
+    "start": "node scripts/serveur.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.15",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "astro": "^7.4.14",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
+  }
+}

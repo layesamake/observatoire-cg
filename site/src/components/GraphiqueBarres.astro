@@ -1,0 +1,49 @@
+---
+// Graphique en barres groupées généré en SVG au moment du build : zéro JavaScript.
+interface Serie { annee: number; import: number; export: number }
+interface Props { series: Serie[]; unite: string; titre: string }
+const { series, unite, titre } = Astro.props;
+const L = 640, H = 300, m = { h: 20, d: 12, b: 36, g: 40 };
+const max = Math.ceil(Math.max(...series.flatMap((s) => [s.import, s.export])) / 2) * 2;
+const lg = (L - m.g - m.d) / series.length;
+const bw = Math.min(28, lg / 3);
+const y = (v: number) => m.h + (H - m.h - m.b) * (1 - v / max);
+const graduations = Array.from({ length: max / 2 + 1 }, (_, i) => i * 2);
+const fmt = (v: number) => v.toLocaleString('fr-FR');
+---
+<figure class="graphique">
+  <figcaption>
+    <strong>{titre}</strong> <span>({unite})</span>
+    <span class="legende">
+      <span><i style="background: var(--bleu)"></i>Importations</span>
+      <span><i style="background: var(--vert)"></i>Exportations</span>
+    </span>
+  </figcaption>
+  <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={`${titre}, en ${unite}, de ${series[0].annee} à ${series.at(-1)!.annee}`}>
+    {graduations.map((g) => (
+      <g>
+        <line x1={m.g} x2={L - m.d} y1={y(g)} y2={y(g)} stroke="#dde1ea" />
+        <text x={m.g - 8} y={y(g) + 4} text-anchor="end">{g}</text>
+      </g>
+    ))}
+    {series.map((s, i) => {
+      const cx = m.g + lg * i + lg / 2;
+      return (
+        <g>
+          <rect x={cx - bw - 2} y={y(s.import)} width={bw} height={y(0) - y(s.import)} rx="3" fill="var(--bleu)"><title>{`${s.annee}, importations : ${fmt(s.import)} ${unite}`}</title></rect>
+          <rect x={cx + 2} y={y(s.export)} width={bw} height={y(0) - y(s.export)} rx="3" fill="var(--vert)"><title>{`${s.annee}, exportations : ${fmt(s.export)} ${unite}`}</title></rect>
+          <text x={cx} y={H - m.b + 22} text-anchor="middle">{s.annee}</text>
+        </g>
+      );
+    })}
+  </svg>
+</figure>
+<style>
+  .graphique { margin: 0; background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r); padding: 1rem; }
+  figcaption { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; margin-bottom: .75rem; font-size: .95rem; }
+  figcaption > span:first-of-type { color: var(--gris); font-size: .85rem; }
+  .legende { display: flex; gap: 1rem; margin-left: auto; font-size: .85rem; color: var(--gris); }
+  .legende i { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+  svg { width: 100%; height: auto; }
+  text { font: 12px var(--police-texte); fill: #5b6478; }
+</style>

@@ -1,0 +1,32 @@
+{
+	email {$EMAIL_ACME}
+}
+
+(securite) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	encode zstd gzip
+}
+
+# Site public
+{$DOMAINE_SITE} {
+	import securite
+	header X-Frame-Options "DENY"
+	@statique path /_astro/* /fonts/* /pagefind/*
+	header @statique Cache-Control "public, max-age=31536000, immutable"
+	# Le point de reconstruction n'est jamais exposé à Internet
+	@interne path /__rebuild
+	respond @interne 404
+	reverse_proxy site:4321
+}
+
+# Administration et API (Payload)
+{$DOMAINE_ADMIN} {
+	import securite
+	reverse_proxy cms:3000
+}

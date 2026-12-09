@@ -1,0 +1,89 @@
+---
+export const prerender = false;
+import Base from '../../layouts/Base.astro';
+import { connecter, membreConnecte, retourSur } from '../../lib/membre';
+import { CMS_URL, publications } from '../../lib/contenu';
+
+Astro.response.headers.set('cache-control', 'private, no-store');
+let erreur: string | null = null;
+const retour = retourSur(Astro.url.searchParams.get('retour'));
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  erreur = await connecter(Astro.cookies, String(f.get('email') ?? '').trim(), String(f.get('mdp') ?? ''));
+  if (!erreur) return Astro.redirect(retourSur(String(f.get('retour') ?? '')), 303);
+}
+const membre = await membreConnecte(Astro.cookies);
+const reserves = membre ? (await publications()).filter((p) => p.acces === 'membres') : [];
+---
+<Base titre="Espace membre">
+  <section class="section">
+    <div class="conteneur">
+      <p class="fil"><a href="/">Accueil</a> / Espace membre</p>
+      {membre ? (
+        <div class="tableau-membre">
+          <div class="bandeau">
+            <div>
+              <h1>Bonjour {membre.nom}</h1>
+              <p>{membre.organisation ?? membre.email}</p>
+            </div>
+            <form method="post" action="/espace-membre/deconnexion/"><button class="btn btn--contour" type="submit">Se déconnecter</button></form>
+          </div>
+          <div class="grille">
+            <article class="carte">
+              <h2>Annuaire des chargeurs</h2>
+              <p>Les coordonnées (e-mail et téléphone) des 1 000 entreprises sont affichées sur chaque fiche.</p>
+              <a class="btn" href="/annuaire/">Ouvrir l’annuaire</a>
+            </article>
+            <article class="carte">
+              <h2>Documents réservés</h2>
+              {reserves.length ? (
+                <ul class="docs">{reserves.map((p) => <li><a href={`/espace-membre/documents/${p.idDocument}/`}>{p.titre}</a></li>)}</ul>
+              ) : <p>Aucun document réservé pour le moment.</p>}
+            </article>
+            <article class="carte">
+              <h2>Données détaillées</h2>
+              <p>Les séries statistiques complètes seront disponibles ici dès l’import depuis 4D Vision.</p>
+            </article>
+          </div>
+        </div>
+      ) : (
+        <div class="grille-membre">
+          <div>
+            <h1>Espace membre</h1>
+            <p>L'espace membre donne accès aux documents réservés, aux données détaillées et aux coordonnées des chargeurs.</p>
+            <ul class="avantages">
+              <li>Documents et études réservés</li>
+              <li>Coordonnées des entreprises de l’annuaire</li>
+              <li>Séries statistiques détaillées</li>
+            </ul>
+            <p class="meta">Pas encore membre ? <a href="/contact/">Contactez l’Observatoire</a>.</p>
+          </div>
+          <form class="formulaire carte" method="post">
+            <h2>Connexion</h2>
+            {erreur && <p class="erreur" role="alert">{erreur}</p>}
+            {!CMS_URL && <p class="avertissement">Version de démonstration : la connexion sera active une fois le site relié au CMS.</p>}
+            <input type="hidden" name="retour" value={retour} />
+            <label>E-mail <input name="email" type="email" autocomplete="username" required /></label>
+            <label>Mot de passe <input name="mdp" type="password" autocomplete="current-password" required /></label>
+            <button class="btn" type="submit">Se connecter</button>
+            <a href="/contact/" class="meta">Mot de passe oublié ?</a>
+          </form>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+<style>
+  .grille-membre { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 56rem) { .grille-membre { grid-template-columns: 1.2fr 1fr; } }
+  .avantages { padding-left: 1.2rem; }
+  .avantages li::marker { color: var(--vert); }
+  .formulaire.carte { margin-top: 0; }
+  .erreur { margin: 0; padding: .6rem .8rem; border-radius: 8px; background: #fdecea; color: #8a1c14; font-weight: 600; }
+  .bandeau { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .bandeau p { margin: 0; color: var(--gris); }
+  .tableau-membre h2 { font-size: 1.15rem; }
+  .docs { margin: 0; padding-left: 1.1rem; }
+  .carte .btn { align-self: flex-start; margin-top: .5rem; }
+</style>

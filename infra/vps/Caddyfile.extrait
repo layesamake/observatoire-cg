@@ -1,0 +1,31 @@
+# À ajouter au Caddyfile du proxy existant du VPS Boston (/opt/diaba/dev/Caddyfile),
+# puis recharger Caddy sans coupure :
+#   docker exec diaba-dev-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+
+observatoire-cg.samatech.cloud {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	encode zstd gzip
+	@statique path /_astro/* /fonts/* /pagefind/*
+	header @statique Cache-Control "public, max-age=31536000, immutable"
+	@interne path /__rebuild
+	respond @interne 404
+	reverse_proxy ont-site:4321
+}
+
+admin.observatoire-cg.samatech.cloud {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	encode zstd gzip
+	reverse_proxy ont-cms:3000
+}

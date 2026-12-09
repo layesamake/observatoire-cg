@@ -1,0 +1,84 @@
+# Observatoire National des Transports : pile complète sur le serveur cloud.
+# Usage : cp .env.example .env, remplir les secrets, puis docker compose up -d
+name: ont
+
+services:
+  db:
+    image: postgis/postgis:16-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: payload
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payload -d payload"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Pas de port publié : la base n'est jamais exposée à Internet.
+
+  cms:
+    build: ../cms
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://payload:${DB_PASSWORD}@db:5432/payload
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET manquant}
+      PAYLOAD_PUBLIC_URL: https://${DOMAINE_ADMIN:?DOMAINE_ADMIN manquant}
+      SITE_URL: https://${DOMAINE_SITE:?DOMAINE_SITE manquant}
+      # Reconstruction du site après chaque publication
+      SITE_REBUILD_URL: http://site:4322/__rebuild
+      REBUILD_TOKEN: ${REBUILD_TOKEN:?REBUILD_TOKEN manquant}
+      # Envoi d'e-mails (mot de passe oublié des membres)
+      SYNCHRO_ACTUALITES: ${SYNCHRO_ACTUALITES:-1}
+      SYNCHRO_STATUT: ${SYNCHRO_STATUT:-published}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    volumes:
+      - uploads:/data/uploads
+
+  site:
+    build: ../site
+    restart: unless-stopped
+    depends_on:
+      - cms
+    environment:
+      CMS_URL: http://cms:3000
+      CMS_PUBLIC_URL: https://${DOMAINE_ADMIN}
+      REBUILD_TOKEN: ${REBUILD_TOKEN:?REBUILD_TOKEN manquant}
+      SITE_URL: https://${DOMAINE_SITE}
+      HOST: 0.0.0.0
+      PORT: "4321"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - site
+      - cms
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAINE_SITE: ${DOMAINE_SITE}
+      DOMAINE_ADMIN: ${DOMAINE_ADMIN}
+      EMAIL_ACME: ${ADMIN_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  uploads:
+  caddy-data:
+  caddy-config:

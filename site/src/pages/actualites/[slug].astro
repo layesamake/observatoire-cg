@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { dateFr } from '../../i18n';
+import { actualites, type Actualite } from '../../lib/contenu';
+export async function getStaticPaths() {
+  return (await actualites()).map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props as { a: Actualite };
+---
+<Base titre={a.titre} description={a.chapo}>
+  <article class="section">
+    <div class="conteneur article">
+      <p class="fil"><a href="/">Accueil</a> / <a href="/actualites/">Actualités</a></p>
+      {a.date && <time class="meta" datetime={a.date}>{dateFr(a.date, a.date_estimee)}</time>}
+      <h1>{a.titre}</h1>
+      {a.image && <Image src={a.image} alt="" width={900} height={506} widths={[480, 900]} sizes="(min-width: 50rem) 46rem, 100vw" class="principale" loading="eager" fetchpriority="high" />}
+      <div class="texte" set:html={a.contenu} />
+      {a.galerie.length > 0 && (
+        <div class="galerie">
+          {a.galerie.map((g) => <Image src={g} alt="" width={420} height={280} widths={[300, 420]} sizes="(min-width: 50rem) 15rem, 50vw" />)}
+        </div>
+      )}
+    </div>
+  </article>
+</Base>
+<style>
+  .article { max-width: 46rem; }
+  .principale { width: 100%; border-radius: var(--r); margin: 1rem 0 1.5rem; aspect-ratio: 16 / 9; object-fit: cover; }
+  .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .5rem; margin-top: 2rem; }
+  .galerie img { border-radius: 8px; aspect-ratio: 3 / 2; object-fit: cover; width: 100%; }
+</style>

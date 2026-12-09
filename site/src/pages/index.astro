@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import CartePublication from '../components/CartePublication.astro';
+import { Image } from 'astro:assets';
+import liens from '../data/liens.json';
+import { dateFr } from '../i18n';
+import { publications, actualites as lireActualites, chargeurs } from '../lib/contenu';
+
+const recentes = (await publications()).slice(0, 3);
+const actualites = (await lireActualites()).slice(0, 3);
+const nbChargeurs = (await chargeurs()).length;
+const nbPublications = (await publications()).length;
+const chiffres = [
+  [nbChargeurs.toLocaleString('fr-FR'), 'chargeurs dans l’annuaire', 'var(--vert)'],
+  [String(nbPublications), 'publications en ligne', 'var(--jaune)'],
+  ['5', 'modes de transport suivis', 'var(--rouge)'],
+  ['17', 'institutions partenaires', 'var(--bleu-clair)'],
+];
+const acces = [
+  ['Bulletins statistiques', '/publications/#bulletins-statistiques', 'Les chiffres du commerce extérieur et du trafic, par période.'],
+  ['Notes de conjoncture', '/publications/#notes-de-conjoncture', "L'analyse de la situation économique et des transports."],
+  ['Données et tableaux de bord', '/donnees/', 'Graphiques, tableaux et carte des acteurs du transport.'],
+  ['Annuaire des chargeurs', '/annuaire/', 'Plus de mille entreprises importatrices et exportatrices, par filière et par ville.'],
+];
+---
+<Base titre="Accueil">
+  <section class="heros">
+    <div class="conteneur heros-grille">
+      <div>
+        <span class="surtitre">République du Congo</span>
+        <h1>Les données des transports et du commerce extérieur, en accès libre</h1>
+        <p class="intro">L'Observatoire National des Transports collecte, analyse et publie les statistiques des transports maritime, terrestre, ferroviaire, fluvial et aérien, au service des décideurs, des opérateurs et des chercheurs.</p>
+        <div class="actions">
+          <a class="btn" href="/publications/">Consulter les publications</a>
+          <a class="btn btn--clair" href="/donnees/">Explorer les données</a>
+        </div>
+      </div>
+      <ul class="chiffres" aria-label="Chiffres clés (exemple)">
+        {chiffres.map(([v, l, c]) => <li style={`--c:${c}`}><strong>{v}</strong><span>{l}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="conteneur">
+      <div class="section-tete">
+        <div><span class="surtitre">Accès rapide</span><h2>Ce que vous cherchez</h2></div>
+      </div>
+      <div class="grille">
+        {acces.map(([t, h, d]) => (
+          <article class="carte acces"><h3><a href={h}>{t}</a></h3><p>{d}</p><span class="fleche" aria-hidden="true">→</span></article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--blanc">
+    <div class="conteneur">
+      <div class="section-tete">
+        <div><span class="surtitre">Publications</span><h2>Dernières publications</h2></div>
+        <a href="/publications/" class="btn btn--contour">Toutes les publications</a>
+      </div>
+      <div class="grille">{recentes.map((p) => <CartePublication p={p} />)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="conteneur">
+      <div class="section-tete">
+        <div><span class="surtitre">Actualités</span><h2>À la une</h2></div>
+        <a href="/actualites/" class="btn btn--contour">Toutes les actualités</a>
+      </div>
+      <div class="grille">
+        {actualites.map((a) => (
+          <article class="carte actu">
+            {a.image && <Image src={a.image} alt="" width={480} height={270} widths={[320, 480]} sizes="(min-width: 60rem) 33vw, 100vw" class="vignette" loading="lazy" />}
+            {a.date && <time class="meta" datetime={a.date}>{dateFr(a.date, a.date_estimee)}</time>}
+            <h3><a href={`/actualites/${a.slug}/`}>{a.titre}</a></h3>
+            <p>{a.chapo}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--blanc">
+    <div class="conteneur">
+      <span class="surtitre">Réseau</span>
+      <h2>Nos partenaires institutionnels</h2>
+      <ul class="partenaires">{liens.map((l) => <li>{l}</li>)}</ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .heros { background: radial-gradient(circle at 85% 20%, #3d4a68 0, transparent 45%), var(--bleu-nuit); color: #dfe4ee; padding-block: clamp(2.5rem, 8vw, 5rem); }
+  .heros h1 { color: var(--blanc); max-width: 20ch; font-size: var(--title-size-1); }
+  .intro { font-size: var(--body-l); max-width: 40rem; }
+  .actu h3 { font-size: 1.125rem; line-height: 1.3; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .heros-grille { display: grid; gap: 2.5rem; align-items: center; }
+  .chiffres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .chiffres li { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); border-top: 4px solid var(--c); border-radius: var(--r); padding: 1rem; }
+  .chiffres strong { display: block; font: 700 clamp(1.6rem, 5vw, 2.2rem)/1 var(--police-titre); color: var(--blanc); margin-bottom: .35rem; }
+  .chiffres span { font-size: .85rem; }
+  @media (min-width: 60rem) { .heros-grille { grid-template-columns: 1.4fr 1fr; } }
+  .note-exemple { grid-column: 1 / -1; margin: 0; font-size: .75rem; opacity: .7; text-align: right; }
+  .actu { padding-top: 0; overflow: hidden; }
+  .vignette { margin: 0 -1.25rem .5rem; width: calc(100% + 2.5rem); max-width: none; aspect-ratio: 16 / 9; object-fit: cover; }
+  .acces .fleche { margin-top: auto; font-size: 1.25rem; color: var(--rouge); }
+  .partenaires { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .partenaires li { border: 1px solid var(--bordure); border-radius: 999px; padding: .4rem .9rem; font-size: .88rem; background: var(--fond); }
+</style>
