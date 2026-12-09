@@ -33,9 +33,24 @@ Ce code est utilisé partout : pastilles des publications, graphiques, carte des
 
 ## Typographie
 
-- **Titres :** Josefin Sans (600 et 700), la police du site actuel, hébergée sur le site et limitée à l'alphabet latin (environ 20 Ko par graisse).
-- **Texte courant :** police système (San Francisco, Segoe UI, Roboto selon l'appareil). Aucun téléchargement, rendu immédiat et très lisible sur mobile.
-- Tailles fluides : les titres s'adaptent à la largeur de l'écran (`clamp()`).
+Mise à jour du 9 décembre 2026 (demande de BACARY) : Poppins pour les titres, Inter pour le texte.
+
+- **Titres :** Poppins, graisse 700 (`--font-family-heading`). Titres, grand titre de l'accueil et éléments d'affichage.
+- **Texte :** Inter, graisse 400 (`--font-family-body`). Paragraphes, étiquettes, navigation, champs de formulaire. La graisse 600 d'Inter est aussi chargée pour le texte en gras de l'interface (boutons, étiquettes), afin d'éviter un gras simulé par le navigateur.
+- **Chargement :** les polices sont les mêmes que sur Google Fonts, mais servies par le site (alphabet latin, `font-display: swap`, préchargement de Poppins 700 et d'Inter 400). Poids total : environ 56 Ko. Un chargement depuis Google Fonts ajouterait une connexion à un domaine tiers avant l'affichage du texte, ce qui retarde le premier affichage sur mobile.
+
+### Échelle typographique (fluide, `clamp()`)
+
+| Jeton | Taille | Usage dans le site |
+|---|---|---|
+| `--title-size-1` | `clamp(3rem, 2.6151rem + 1.7105vw, 3.8125rem)` | Grand titre de l'accueil |
+| `--title-size-2` | `clamp(2.5rem, 2.2336rem + 1.1842vw, 3.0625rem)` | Titre de page (`h1`) |
+| `--title-size-3` | `clamp(2.0625rem, 1.8849rem + 0.7895vw, 2.4375rem)` | Titres de section (`h2`) |
+| `--title-size-4` | `clamp(1.75rem, 1.6612rem + 0.3947vw, 1.9375rem)` | Disponible |
+| `--title-size-5` | `clamp(1.4375rem, 1.3783rem + 0.2632vw, 1.5625rem)` | Sous-titres (`h3`, `h4`) |
+| `--title-size-6` | `clamp(1.1875rem, 1.1579rem + 0.1316vw, 1.25rem)` | Titres de cartes, plus petits titres |
+| `--sub-title` | `0.875rem` | Surtitres en capitales, espacées |
+| Corps L / M / S | `1.125rem` / `1rem` / `0.875rem` | Introductions / texte courant / légendes |
 
 ## Composants
 

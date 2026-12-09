@@ -1,18 +1,8 @@
 /* Charte graphique ONT : jetons de design. Voir docs/CHARTE.md */
-@font-face {
-  font-family: 'Josefin Sans';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/josefin-sans-latin-600-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Josefin Sans';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/josefin-sans-latin-700-normal.woff2') format('woff2');
-}
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/poppins-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+/* Graisse 600 : étiquettes, boutons et texte en gras de l'interface (évite le gras synthétique) */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/inter-latin-600-normal.woff2') format('woff2'); }
 
 :root {
   /* Couleurs du logo */
@@ -38,8 +28,21 @@
   --mode-fluvial: #2b7bb9;
   --mode-multimodal: var(--bleu-fonce);
   /* Typographie */
-  --police-titre: 'Josefin Sans', system-ui, sans-serif;
-  --police-texte: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-heading: 'Poppins';
+  --font-family-body: 'Inter';
+  --police-titre: var(--font-family-heading), system-ui, sans-serif;
+  --police-texte: var(--font-family-body), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Échelle typographique fluide */
+  --title-size-1: clamp(3rem, 2.6151rem + 1.7105vw, 3.8125rem);
+  --title-size-2: clamp(2.5rem, 2.2336rem + 1.1842vw, 3.0625rem);
+  --title-size-3: clamp(2.0625rem, 1.8849rem + 0.7895vw, 2.4375rem);
+  --title-size-4: clamp(1.75rem, 1.6612rem + 0.3947vw, 1.9375rem);
+  --title-size-5: clamp(1.4375rem, 1.3783rem + 0.2632vw, 1.5625rem);
+  --title-size-6: clamp(1.1875rem, 1.1579rem + 0.1316vw, 1.25rem);
+  --sub-title: .875rem;
+  --body-l: 1.125rem;
+  --body-m: 1rem;
+  --body-s: .875rem;
   /* Espacements et formes */
   --r: 10px;
   --ombre: 0 1px 2px rgb(29 36 54 / .06), 0 4px 16px rgb(29 36 54 / .06);
@@ -50,25 +53,31 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
-  font: 1rem/1.6 var(--police-texte);
+  font: 400 var(--body-m)/1.6 var(--police-texte);
   color: var(--encre);
   background: var(--fond);
 }
+button, input, select, textarea { font: inherit; }
 img, svg { max-width: 100%; height: auto; display: block; }
 a { color: var(--bleu-fonce); text-underline-offset: .2em; }
 a:hover { color: var(--rouge); }
 :focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
 
-h1, h2, h3 { font-family: var(--police-titre); line-height: 1.2; color: var(--bleu-nuit); margin: 0 0 .5em; }
-h1 { font-size: clamp(1.75rem, 5vw, 2.75rem); }
-h2 { font-size: clamp(1.4rem, 3.5vw, 1.9rem); }
-h3 { font-size: 1.15rem; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--police-titre); font-weight: 700; line-height: 1.2; color: var(--bleu-nuit); margin: 0 0 .5em; overflow-wrap: break-word; }
+/* h1 = titre de page (échelle 2) ; le grand titre de l'accueil utilise l'échelle 1 */
+h1 { font-size: var(--title-size-2); }
+h2 { font-size: var(--title-size-3); }
+h3 { font-size: var(--title-size-5); }
+h4 { font-size: var(--title-size-5); }
+h5, h6 { font-size: var(--title-size-6); }
+.sous-titre { font: 700 var(--sub-title)/1.2 var(--police-titre); text-transform: uppercase; letter-spacing: .12em; }
+.intro-l { font-size: var(--body-l); }
 
 .conteneur { width: min(100% - 2rem, var(--largeur)); margin-inline: auto; }
 .section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
 .section--blanc { background: var(--blanc); }
 .surtitre {
-  display: inline-block; font: 700 .8rem/1 var(--police-titre); letter-spacing: .08em;
+  display: inline-block; font: 700 var(--sub-title)/1.2 var(--police-titre); letter-spacing: .12em;
   text-transform: uppercase; color: var(--rouge); margin-bottom: .75rem;
 }
 .section-tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1.5rem; }
