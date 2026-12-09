@@ -147,6 +147,9 @@ payload.logger.info(`Publications : ${publications.length}`)
 // 4. Actualités
 const actualites = await lire<Actualite[]>('actualites')
 for (const a of actualites) {
+  // Déjà importée par la synchronisation automatique (même article d'origine) : on n'y touche pas.
+  const deja = await payload.find({ collection: 'actualites', where: { source: { equals: a.source } }, limit: 1, depth: 0, overrideAccess: true })
+  if (deja.docs[0]) continue
   const galerie: number[] = []
   for (const g of a.galerie_urls) {
     const id = await televerser(payload, 'medias', g, { alt: '' })
