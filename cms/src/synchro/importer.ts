@@ -4,7 +4,7 @@ import type { Payload, Where } from 'payload'
 export const contexteImport = { migration: true } // pas de reconstruction du site à chaque élément
 
 export const slugifier = (t: string) =>
-  t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90)
+  t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90).replace(/-+$/, '')
 
 /** Paragraphes de texte → texte riche Lexical */
 export function lexicalDepuisParagraphes(paragraphes: string[]) {

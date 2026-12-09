@@ -52,7 +52,8 @@ export const slugifier = (t) =>
     .replace(/['’]/g, ' ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 90);
+    .slice(0, 90)
+    .replace(/-+$/, "");
 
 // « COMMERCE GENERAL » → « Commerce général » (avec quelques accents usuels)
 const ACCENTS = { general: 'général', generale: 'générale', petroliers: 'pétroliers', materiaux: 'matériaux', materiels: 'matériels', materiel: 'matériel', metaux: 'métaux', detachees: 'détachées', electronique: 'électronique', pieces: 'pièces', electricite: 'électricité', equipements: 'équipements', energie: 'énergie', medicaux: 'médicaux', pharmaceutiques: 'pharmaceutiques', agroalimentaire: 'agroalimentaire', telecommunications: 'télécommunications', securite: 'sécurité', peche: 'pêche', elevage: 'élevage', metallurgie: 'métallurgie', chimiques: 'chimiques' };
